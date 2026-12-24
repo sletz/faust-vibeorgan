@@ -75,7 +75,7 @@
 		{ "pipeorgan.lib/fluePipe_ui:license": "GPL-3.0-only" },
 		{ "pipeorgan.lib/license": "GPL-3.0-only" },
 		{ "pipeorgan.lib/name": "Pipe organ library" },
-		{ "pipeorgan.lib/version": "0.5.1" },
+		{ "pipeorgan.lib/version": "0.5.2" },
 		{ "platform.lib/name": "Generic Platform Library" },
 		{ "platform.lib/version": "1.3.2" },
 		{ "routes.lib/name": "Faust Signal Routing Library" },

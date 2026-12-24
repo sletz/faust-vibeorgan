@@ -1,6 +1,8 @@
 # Changes
 
-## Not released
+## 0.5.2
+
+The same sound as 0.5.1.
 
 - **`pipeorgan.lib` calls the Faust libraries** where it had filters, delays and interpolations of its own: `fi.tf2`,
   `fi.tf21`, `fi.tf2s_df`, `fi.lowpass`, `fi.highpass`, `fi.allpass_comb`, `si.smooth`, `de.fdelay`,
@@ -8,6 +10,10 @@
 - CPU of the plugin: a high flue pipe -8 to -19 %, a reed -7 %, a low flue pipe +5 %, a church +1 %; a whole organ
   from the same to +5 %.
 - The programs of the web page go through `wasm-opt`: a flue pipe -13 to -20 %, a reed +7 %, a church +9 to +14 %.
+
+To know before installing: the macOS plugins are signed ad hoc and not notarized. Run
+`xattr -dr com.apple.quarantine "Faust VibeOrgan"` on the unpacked folder. Nobody has played the Windows build yet.
+The folders to copy the plugins into are under 0.5.0 in `CHANGELOG.md`.
 
 ## 0.5.1
 

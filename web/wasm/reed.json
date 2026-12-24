@@ -58,7 +58,7 @@
 		{ "pipeorgan.lib/reedPipe:license": "GPL-3.0-only" },
 		{ "pipeorgan.lib/reedPipe_ui:author": "Grame, after VibeOrgan by Pemace Electro" },
 		{ "pipeorgan.lib/reedPipe_ui:license": "GPL-3.0-only" },
-		{ "pipeorgan.lib/version": "0.5.1" },
+		{ "pipeorgan.lib/version": "0.5.2" },
 		{ "platform.lib/name": "Generic Platform Library" },
 		{ "platform.lib/version": "1.3.2" },
 		{ "routes.lib/name": "Faust Signal Routing Library" },
