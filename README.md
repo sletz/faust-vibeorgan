@@ -88,9 +88,11 @@ the macOS plugins, and publishes a release for each tag `vX.Y.Z`.
 ## The web page
 
 `make web-serve` serves it on <http://127.0.0.1:8090/web/>; the compiled programs are in the repository. It plays
-from the mouse, a touch screen, the computer keyboard or Web MIDI. When it starts, it measures how many pipes the
-machine can sound (some 70 on an Apple M-series computer) and keeps to it: beyond, the pipes released first are
-cut, and if none is, a new pipe stays silent. A tutti on a large chord needs the plugin, which has 512 voices and
+from the mouse, a touch screen, the computer keyboard, or a MIDI keyboard once *MIDI* is clicked (Chrome, Edge,
+Firefox): channel 1 plays the manual marked by the dot, the next ones their division, controller 11 the swell box.
+
+When it starts, it measures how many pipes the machine can sound (some 70 on an Apple M-series computer) and keeps
+to it: beyond, the pipes released first are cut, and if none is, a new pipe stays silent. A tutti on a large chord needs the plugin, which has 512 voices and
 spreads them over several cores.
 
 ## Checked against the original

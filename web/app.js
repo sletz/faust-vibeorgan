@@ -178,6 +178,7 @@ async function choose(index) {
   if (turn !== loading) return;
   if (node) { send(["stop"]); node.disconnect(); node = null; }
   bank = next;
+  midiKeys.clear();
   sliders.wet(Math.round(bank.wetDb * 10) / 10);
   sliders.width(bank.stereoWidth);
   draw();
@@ -203,7 +204,7 @@ $("demo").addEventListener("click", async () => {
   const pedal = Math.max(0, bank.divisions.findIndex((d) => d.id === "pedal"));
   send(["demo", score.map(([t, d, division, key]) => [t, d, division === "pedal" ? pedal : 0, key])]);
 });
-const panic = () => { held.clear(); send(["demo", null], ["allOff"]); };
+const panic = () => { held.clear(); midiKeys.clear(); send(["demo", null], ["allOff"]); };
 $("panic").addEventListener("click", panic);
 
 // By position, so that AZERTY and QWERTY play the same keys
@@ -223,22 +224,34 @@ addEventListener("keydown", (e) => {
 addEventListener("keyup", (e) => { const n = held.get(e.code); if (n) { held.delete(e.code); send(["noteOff", ...n]); } });
 addEventListener("blur", () => { held.forEach((n) => send(["noteOff", ...n])); held.clear(); });
 
+// MIDI: channel 1 plays the manual marked by the dot, as the computer keyboard does; the others their division.
+const midiKeys = new Map(); // the division that each key pressed plays, for its release
+let access = null;
 $("midi").addEventListener("click", async () => {
+  if (!navigator.requestMIDIAccess) { $("status").textContent = "This browser has no MIDI input: use Chrome, Edge or Firefox"; return; }
   try {
-    const access = await navigator.requestMIDIAccess();
-    await start();
-    const listen = () => { for (const input of access.inputs.values()) input.onmidimessage = midi; $("midi").textContent = `MIDI (${access.inputs.size})`; };
-    access.onstatechange = listen;
-    listen();
-    $("midi").setAttribute("aria-pressed", true);
-  } catch (e) { $("status").textContent = `No MIDI: ${e.message}`; }
+    access ??= await navigator.requestMIDIAccess();
+  } catch (e) { $("status").textContent = `MIDI refused by the browser: ${e.message}`; return; }
+  await start();
+  access.onstatechange = listen;
+  listen();
 });
+function listen() {
+  const inputs = [...access.inputs.values()].filter((input) => input.state === "connected");
+  for (const input of inputs) input.onmidimessage = midi;
+  $("midi").textContent = `MIDI: ${inputs.length || "no"} input${inputs.length > 1 ? "s" : ""}`;
+  $("midi").title = inputs.map((input) => input.name).join(", ") || "Plug in a MIDI keyboard: it will be found";
+  $("midi").setAttribute("aria-pressed", inputs.length > 0);
+  if (midiKeys.size) { midiKeys.clear(); send(["allOff"]); } // a keyboard unplugged releases nothing
+}
 function midi({ data: [state, a, b] }) {
-  const channel = state & 15, d = channel < bank.divisions.length ? channel : 0, kind = state & 0xf0;
-  if (kind === 0x90 && b) send(["noteOn", d, a]);
-  else if (kind === 0x80 || kind === 0x90) send(["noteOff", d, a]);
+  const channel = state & 15, kind = state & 0xf0, key = channel * 128 + a;
+  const d = channel > 0 && channel < bank.divisions.length ? channel : manual;
+  const release = () => { if (midiKeys.has(key)) send(["noteOff", midiKeys.get(key), a]); midiKeys.delete(key); };
+  if (kind === 0x90 && b) { release(); midiKeys.set(key, d); send(["noteOn", d, a]); }
+  else if (kind === 0x80 || kind === 0x90) release();
   else if (kind === 0xb0 && a === 11) send(["setExpression", d, b / 127]);
-  else if (kind === 0xb0 && (a === 120 || a === 123)) send(["allOff"]);
+  else if (kind === 0xb0 && (a === 120 || a === 123)) { midiKeys.clear(); send(["allOff"]); }
 }
 
 $("organ").value = 4;

@@ -23,7 +23,7 @@
   <button data-registration="cancel">Cancel</button>
   <button id="demo" title="J. S. Bach, Toccata in D minor BWV 565, the opening, on the stops drawn">Demo</button>
   <button id="panic" title="All keys up (Escape)">Panic</button>
-  <button id="midi" title="MIDI channel 1 plays the first division, channel 2 the second...">MIDI</button>
+  <button id="midi" title="Plays from a MIDI keyboard">MIDI</button>
 </nav>
 <main>
   <section id="divisions" aria-label="Stops"></section>
@@ -32,7 +32,7 @@
   <section id="knobs" aria-label="Settings"></section>
 </main>
 <footer>
-  <p>Computer keyboard: white keys <kbd>A S D F G H J K L</kbd>, black keys <kbd>W E T Y U O P</kbd> (by position), octave <kbd>1</kbd> <kbd>2</kbd>, on the manual marked by a dot: click a name to choose it.</p>
+  <p>Computer keyboard: white keys <kbd>A S D F G H J K L</kbd>, black keys <kbd>W E T Y U O P</kbd> (by position), octave <kbd>1</kbd> <kbd>2</kbd>, on the manual marked by a dot: click a name to choose it. A <strong>MIDI</strong> keyboard plays the same manual on channel 1, the second division on channel 2, the third on channel 3…, and controller 11 is the swell box.</p>
   <p>Every pipe is computed: no sample is played. The DSP is <a href="https://faust.grame.fr">Faust</a> compiled to WebAssembly by faust-rs, a port of <a href="https://github.com/pemaceelectro-cmd/vibeorgan">VibeOrgan</a> by Pemace Electro (GPL-3.0). <a href="https://github.com/sletz/faust-vibeorgan">Source, library and plugin</a>.</p>
 </footer>
 <script type="module" src="app.js"></script>

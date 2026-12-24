@@ -9,7 +9,8 @@ The first version: the Faust port of VibeOrgan 0.7.5.
 - **The ten organs** of VibeOrgan, in their churches.
 - **A plugin** made with iPlug2: Audio Unit (macOS), VST3, CLAP and standalone
   application, for macOS (Apple silicon and Intel) and Windows (x86-64).
-- **A web page** with the same organs: <https://sletz.github.io/faust-vibeorgan/>
+- **A web page** with the same organs, played with the mouse, the computer keyboard
+  or a MIDI keyboard: <https://sletz.github.io/faust-vibeorgan/>
 
 To know before installing:
 
