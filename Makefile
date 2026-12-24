@@ -6,6 +6,8 @@ FAUST ?= faust
 PYTHON ?= python3
 NODE ?= node
 CMAKE ?= cmake
+# Of binaryen: same samples, a third less time for the pipes, which browsers do not optimize as clang does
+WASMOPT ?= wasm-opt -O3 --enable-bulk-memory --enable-nontrapping-float-to-int --enable-sign-ext
 PORT ?= 8090
 JOBS ?= 6
 # The folders of faust that have faust/gui/UI.h, faust/gui/meta.h and faust/dsp/dsp.h
@@ -38,7 +40,7 @@ help:
 	  '  make banks         Rewrite banks/ and dsp/rooms/ from the instruments of VibeOrgan' \
 	  '  make stops         Rewrite dsp/stops.lib from banks/' '' \
 	  'VIBEORGAN=DIR for parity and banks: a checkout of VibeOrgan (default: downloaded to build/vibeorgan).' \
-	  'Needs faust-rs 0.10 (the pipes use ondemand), faustprobe, Node 18; for make cpp the headers of faust;' \
+	  'Needs faust-rs 0.10 (the pipes use ondemand), faustprobe, Node 18; for make web wasm-opt (binaryen); for make cpp the headers of faust;' \
 	  'for the plugin CMake and a C++20 compiler; for check-robust: python3 -m pip install faustcheck'
 
 check:
@@ -65,11 +67,9 @@ $(VOICES:%=generated/%_dsp.h): generated/%_dsp.h: dsp/%.dsp $(LIB) plugin/faust-
 	@mkdir -p generated
 	$(CPP) -double -cn $*_dsp $< -o $@
 
-# -ss 3 puts the 32 lines of the networks side by side, which clang's SLP vectorizer turns into vectors (a fifth less
-# time); the wasm of the page has no vectors and is faster without.
 $(NN:%=generated/church_%_dsp.h): generated/church_%_dsp.h: dsp/church_%.dsp $(LIB) plugin/faust-class.cpp
 	@mkdir -p generated
-	$(CPP) -single -ss 3 -cn church_$*_dsp $< -o $@
+	$(CPP) -single -cn church_$*_dsp $< -o $@
 
 $(NN:%=generated/church_%.cpp): generated/church_%.cpp: Makefile
 	@mkdir -p generated
@@ -84,9 +84,11 @@ web: $(VOICES:%=web/wasm/%.wasm) $(NN:%=web/wasm/church_%.wasm)
 
 $(VOICES:%=web/wasm/%.wasm): web/wasm/%.wasm: dsp/%.dsp $(LIB)
 	$(FAUSTRS) -lang wasm -double --timeout 0 -I dsp $< -o $@
+	$(WASMOPT) $@ -o $@
 
 $(NN:%=web/wasm/church_%.wasm): web/wasm/church_%.wasm: dsp/church_%.dsp $(LIB)
 	$(FAUSTRS) -lang wasm -single --timeout 0 -I dsp $< -o $@
+	$(WASMOPT) $@ -o $@
 
 web-serve:
 	$(PYTHON) scripts/web_serve.py $(PORT)

@@ -3,14 +3,19 @@
 	"filename": "wind.dsp",
 	"version": "0.10.0",
 	"compile_options": "-lang wasm -double",
-	"library_list": ["dsp/pipeorgan.lib","/usr/local/share/faust/maths.lib","/usr/local/share/faust/platform.lib"],
+	"library_list": ["dsp/pipeorgan.lib","/usr/local/share/faust/maths.lib","/usr/local/share/faust/platform.lib","/usr/local/share/faust/basics.lib","/usr/local/share/faust/oscillators.lib","/usr/local/share/faust/aanl.lib","/usr/local/share/faust/signals.lib"],
 	"include_pathnames": ["dsp","/usr/local/share/faust","/usr/share/faust"],
-	"size": 1528,
+	"size": 1608,
 	"inputs": 0,
 	"outputs": 5,
 	"sr_index": 0,
 	"meta": [ 
+		{ "aanl.lib/clip:deprecated": "internal helper, renamed _clip" },
+		{ "aanl.lib/name": "Faust Antialiased Nonlinearities" },
+		{ "aanl.lib/version": "1.6.2" },
 		{ "author": "Grame, after VibeOrgan by Pemace Electro" },
+		{ "basics.lib/name": "Faust Basic Element Library" },
+		{ "basics.lib/version": "1.23.10" },
 		{ "compile_options": "-lang wasm -double" },
 		{ "filename": "wind.dsp" },
 		{ "license": "GPL-3.0-only" },
@@ -20,6 +25,8 @@
 		{ "maths.lib/name": "Faust Math Library" },
 		{ "maths.lib/version": "2.9.6" },
 		{ "name": "wind" },
+		{ "oscillators.lib/name": "Faust Oscillator Library" },
+		{ "oscillators.lib/version": "1.9.6" },
 		{ "pipeorgan.lib/author": "Grame, after VibeOrgan by Pemace Electro" },
 		{ "pipeorgan.lib/copyright": "Copyright (C) 2026 Pemace Electro (VibeOrgan), Grame (Faust port)" },
 		{ "pipeorgan.lib/license": "GPL-3.0-only" },
@@ -32,7 +39,9 @@
 		{ "pipeorgan.lib/windSupply_ui:author": "Grame, after VibeOrgan by Pemace Electro" },
 		{ "pipeorgan.lib/windSupply_ui:license": "GPL-3.0-only" },
 		{ "platform.lib/name": "Generic Platform Library" },
-		{ "platform.lib/version": "1.3.2" }
+		{ "platform.lib/version": "1.3.2" },
+		{ "signals.lib/name": "Faust Routing Library" },
+		{ "signals.lib/version": "1.8.3" }
 	],
 	"ui": [ 
 		{

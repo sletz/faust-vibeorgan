@@ -1,5 +1,14 @@
 # Changes
 
+## Not released
+
+- **`pipeorgan.lib` calls the Faust libraries** where it had filters, delays and interpolations of its own: `fi.tf2`,
+  `fi.tf21`, `fi.tf2s_df`, `fi.lowpass`, `fi.highpass`, `fi.allpass_comb`, `si.smooth`, `de.fdelay`,
+  `it.lagrangeCoeffs`, `aa.clip`, `ba.if`, `ba.tau2pole`... What stays private has its reason next to it.
+- CPU of the plugin: a high flue pipe -8 to -19 %, a reed -7 %, a low flue pipe +5 %, a church +1 %; a whole organ
+  from the same to +5 %.
+- The programs of the web page go through `wasm-opt`: a flue pipe -13 to -20 %, a reed +7 %, a church +9 to +14 %.
+
 ## 0.5.1
 
 - **Less CPU**, for the same sound. On an Apple M5, in cycles: a flue pipe -37 %, a reed pipe -12 %,

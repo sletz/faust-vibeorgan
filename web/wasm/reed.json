@@ -3,18 +3,42 @@
 	"filename": "reed.dsp",
 	"version": "0.10.0",
 	"compile_options": "-lang wasm -double",
-	"library_list": ["dsp/pipeorgan.lib","/usr/local/share/faust/maths.lib","/usr/local/share/faust/platform.lib","/usr/local/share/faust/basics.lib","/usr/local/share/faust/routes.lib"],
+	"library_list": ["dsp/pipeorgan.lib","/usr/local/share/faust/maths.lib","/usr/local/share/faust/platform.lib","/usr/local/share/faust/basics.lib","/usr/local/share/faust/oscillators.lib","/usr/local/share/faust/aanl.lib","/usr/local/share/faust/interpolators.lib","/usr/local/share/faust/filters.lib","/usr/local/share/faust/routes.lib"],
 	"include_pathnames": ["dsp","/usr/local/share/faust","/usr/share/faust"],
-	"size": 68328,
+	"size": 68008,
 	"inputs": 1,
 	"outputs": 2,
 	"sr_index": 0,
 	"meta": [ 
+		{ "aanl.lib/clip:deprecated": "internal helper, renamed _clip" },
+		{ "aanl.lib/name": "Faust Antialiased Nonlinearities" },
+		{ "aanl.lib/version": "1.6.2" },
 		{ "author": "Grame, after VibeOrgan by Pemace Electro" },
 		{ "basics.lib/name": "Faust Basic Element Library" },
 		{ "basics.lib/version": "1.23.10" },
 		{ "compile_options": "-lang wasm -double" },
 		{ "filename": "reed.dsp" },
+		{ "filters.lib/_tanhalf:author": "Julius O. Smith III" },
+		{ "filters.lib/_tanhalf:license": "MIT" },
+		{ "filters.lib/fir:author": "Julius O. Smith III" },
+		{ "filters.lib/fir:copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>" },
+		{ "filters.lib/fir:license": "LicenseRef-STK-4.3" },
+		{ "filters.lib/iir:author": "Julius O. Smith III" },
+		{ "filters.lib/iir:copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>" },
+		{ "filters.lib/iir:license": "LicenseRef-STK-4.3" },
+		{ "filters.lib/name": "Faust Filters Library" },
+		{ "filters.lib/tf2:author": "Julius O. Smith III" },
+		{ "filters.lib/tf2:copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>" },
+		{ "filters.lib/tf2:license": "LicenseRef-STK-4.3" },
+		{ "filters.lib/tf2s_df:author": "Julius O. Smith III" },
+		{ "filters.lib/tf2s_df:copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>" },
+		{ "filters.lib/tf2s_df:license": "LicenseRef-STK-4.3" },
+		{ "filters.lib/version": "1.13.7" },
+		{ "interpolators.lib/lagrangeCoeffs:author": "Dario Sanfilippo" },
+		{ "interpolators.lib/lagrangeCoeffs:copyright": "Copyright (C) 2021 Dario Sanfilippo     <sanfilippo.dario@gmail.com>" },
+		{ "interpolators.lib/lagrangeCoeffs:license": "MIT" },
+		{ "interpolators.lib/name": "Faust Interpolator Library" },
+		{ "interpolators.lib/version": "1.7.0" },
 		{ "license": "GPL-3.0-only" },
 		{ "maths.lib/author": "GRAME" },
 		{ "maths.lib/copyright": "GRAME" },
@@ -22,6 +46,8 @@
 		{ "maths.lib/name": "Faust Math Library" },
 		{ "maths.lib/version": "2.9.6" },
 		{ "name": "reed" },
+		{ "oscillators.lib/name": "Faust Oscillator Library" },
+		{ "oscillators.lib/version": "1.9.6" },
 		{ "pipeorgan.lib/author": "Grame, after VibeOrgan by Pemace Electro" },
 		{ "pipeorgan.lib/copyright": "Copyright (C) 2026 Pemace Electro (VibeOrgan), Grame (Faust port)" },
 		{ "pipeorgan.lib/fastTanh:author": "Grame, after VibeOrgan by Pemace Electro" },
@@ -56,7 +82,7 @@
 							"varname": "fEntry18",
 							"shortname": "freq",
 							"address": "/Reed_pipe/Pipe/freq",
-							"index": 16,
+							"index": 8,
 							"meta": [
 								{ "0": "" },
 								{ "unit": "Hz" }
@@ -129,7 +155,7 @@
 							"varname": "fHbargraph43",
 							"shortname": "alive",
 							"address": "/Reed_pipe/Pipe/alive",
-							"index": 1960,
+							"index": 1504,
 							"meta": [
 								{ "6": "" }
 							],
@@ -151,7 +177,7 @@
 							"varname": "fEntry5",
 							"shortname": "pressure",
 							"address": "/Reed_pipe/Wind/pressure",
-							"index": 240,
+							"index": 208,
 							"meta": [
 								{ "0": "" }
 							],
@@ -166,7 +192,7 @@
 							"varname": "fEntry24",
 							"shortname": "windAttack",
 							"address": "/Reed_pipe/Wind/windAttack",
-							"index": 96,
+							"index": 64,
 							"meta": [
 								{ "1": "" }
 							],
@@ -181,7 +207,7 @@
 							"varname": "fEntry25",
 							"shortname": "windRelease",
 							"address": "/Reed_pipe/Wind/windRelease",
-							"index": 104,
+							"index": 72,
 							"meta": [
 								{ "2": "" }
 							],
@@ -196,7 +222,7 @@
 							"varname": "fEntry3",
 							"shortname": "wander_depth",
 							"address": "/Reed_pipe/Wind/wander_depth",
-							"index": 256,
+							"index": 224,
 							"meta": [
 								{ "3": "" }
 							],
@@ -211,7 +237,7 @@
 							"varname": "fEntry4",
 							"shortname": "wander_rate_hz",
 							"address": "/Reed_pipe/Wind/wander_rate_hz",
-							"index": 328,
+							"index": 320,
 							"meta": [
 								{ "4": "" },
 								{ "unit": "Hz" }
@@ -227,7 +253,7 @@
 							"varname": "fEntry2",
 							"shortname": "wind_sensitivity",
 							"address": "/Reed_pipe/Wind/wind_sensitivity",
-							"index": 248,
+							"index": 216,
 							"meta": [
 								{ "5": "" }
 							],
@@ -251,7 +277,7 @@
 							"varname": "fEntry20",
 							"shortname": "reedRatio",
 							"address": "/Reed_pipe/Reed/reedRatio",
-							"index": 48,
+							"index": 16,
 							"meta": [
 								{ "0": "" }
 							],
@@ -266,7 +292,7 @@
 							"varname": "fEntry14",
 							"shortname": "flowGain",
 							"address": "/Reed_pipe/Reed/flowGain",
-							"index": 216,
+							"index": 184,
 							"meta": [
 								{ "10": "" }
 							],
@@ -281,7 +307,7 @@
 							"varname": "fEntry15",
 							"shortname": "noiseLevel",
 							"address": "/Reed_pipe/Reed/noiseLevel",
-							"index": 288,
+							"index": 256,
 							"meta": [
 								{ "11": "" }
 							],
@@ -296,7 +322,7 @@
 							"varname": "fEntry21",
 							"shortname": "reedOffset",
 							"address": "/Reed_pipe/Reed/reedOffset",
-							"index": 56,
+							"index": 24,
 							"meta": [
 								{ "1": "" },
 								{ "unit": "cent" }
@@ -312,7 +338,7 @@
 							"varname": "fEntry7",
 							"shortname": "reedDamping",
 							"address": "/Reed_pipe/Reed/reedDamping",
-							"index": 264,
+							"index": 232,
 							"meta": [
 								{ "2": "" }
 							],
@@ -327,7 +353,7 @@
 							"varname": "fEntry8",
 							"shortname": "aeroGain",
 							"address": "/Reed_pipe/Reed/aeroGain",
-							"index": 232,
+							"index": 200,
 							"meta": [
 								{ "3": "" }
 							],
@@ -342,7 +368,7 @@
 							"varname": "fEntry9",
 							"shortname": "reedGap",
 							"address": "/Reed_pipe/Reed/reedGap",
-							"index": 224,
+							"index": 192,
 							"meta": [
 								{ "4": "" }
 							],
@@ -357,7 +383,7 @@
 							"varname": "fEntry10",
 							"shortname": "reedStiffness",
 							"address": "/Reed_pipe/Reed/reedStiffness",
-							"index": 72,
+							"index": 40,
 							"meta": [
 								{ "5": "" }
 							],
@@ -372,7 +398,7 @@
 							"varname": "fEntry17",
 							"shortname": "reedCurvature",
 							"address": "/Reed_pipe/Reed/reedCurvature",
-							"index": 272,
+							"index": 240,
 							"meta": [
 								{ "6": "" }
 							],
@@ -387,7 +413,7 @@
 							"varname": "fEntry11",
 							"shortname": "contactStiffness",
 							"address": "/Reed_pipe/Reed/contactStiffness",
-							"index": 64,
+							"index": 32,
 							"meta": [
 								{ "7": "" }
 							],
@@ -402,7 +428,7 @@
 							"varname": "fEntry12",
 							"shortname": "contactDamping",
 							"address": "/Reed_pipe/Reed/contactDamping",
-							"index": 296,
+							"index": 264,
 							"meta": [
 								{ "8": "" }
 							],
@@ -417,7 +443,7 @@
 							"varname": "fEntry13",
 							"shortname": "coupling",
 							"address": "/Reed_pipe/Reed/coupling",
-							"index": 280,
+							"index": 248,
 							"meta": [
 								{ "9": "" }
 							],
@@ -441,7 +467,7 @@
 							"varname": "fEntry19",
 							"shortname": "bore",
 							"address": "/Reed_pipe/Bore/bore",
-							"index": 144,
+							"index": 112,
 							"meta": [
 								{ "0": "" },
 								{ "unit": "ms" }
@@ -457,7 +483,7 @@
 							"varname": "fEntry28",
 							"shortname": "lengthRatio",
 							"address": "/Reed_pipe/Bore/lengthRatio",
-							"index": 120,
+							"index": 88,
 							"meta": [
 								{ "1": "" }
 							],
@@ -472,7 +498,7 @@
 							"varname": "fEntry26",
 							"shortname": "boreDiameter",
 							"address": "/Reed_pipe/Bore/boreDiameter",
-							"index": 136,
+							"index": 104,
 							"meta": [
 								{ "2": "" },
 								{ "unit": "mm" }
@@ -488,7 +514,7 @@
 							"varname": "fEntry27",
 							"shortname": "boreTaper",
 							"address": "/Reed_pipe/Bore/boreTaper",
-							"index": 128,
+							"index": 96,
 							"meta": [
 								{ "3": "" }
 							],
@@ -503,7 +529,7 @@
 							"varname": "fEntry29",
 							"shortname": "reflection",
 							"address": "/Reed_pipe/Bore/reflection",
-							"index": 112,
+							"index": 80,
 							"meta": [
 								{ "4": "" }
 							],
@@ -518,7 +544,7 @@
 							"varname": "fEntry22",
 							"shortname": "lossRatio",
 							"address": "/Reed_pipe/Bore/lossRatio",
-							"index": 80,
+							"index": 48,
 							"meta": [
 								{ "5": "" }
 							],
@@ -542,7 +568,7 @@
 							"varname": "fEntry6",
 							"shortname": "outputLevel",
 							"address": "/Reed_pipe/Voicing/outputLevel",
-							"index": 208,
+							"index": 176,
 							"meta": [
 								{ "0": "" }
 							],
@@ -557,7 +583,7 @@
 							"varname": "fEntry37",
 							"shortname": "formant_hz",
 							"address": "/Reed_pipe/Voicing/formant_hz",
-							"index": 8,
+							"index": 280,
 							"meta": [
 								{ "10": "" },
 								{ "unit": "Hz" }
@@ -573,7 +599,7 @@
 							"varname": "fEntry39",
 							"shortname": "formant_slope",
 							"address": "/Reed_pipe/Voicing/formant_slope",
-							"index": 24,
+							"index": 288,
 							"meta": [
 								{ "11": "" }
 							],
@@ -588,7 +614,7 @@
 							"varname": "fEntry38",
 							"shortname": "formant_gain_db",
 							"address": "/Reed_pipe/Voicing/formant_gain_db",
-							"index": 40,
+							"index": 304,
 							"meta": [
 								{ "12": "" },
 								{ "unit": "dB" }
@@ -604,7 +630,7 @@
 							"varname": "fEntry40",
 							"shortname": "formant_q",
 							"address": "/Reed_pipe/Voicing/formant_q",
-							"index": 32,
+							"index": 296,
 							"meta": [
 								{ "13": "" }
 							],
@@ -619,7 +645,7 @@
 							"varname": "fEntry16",
 							"shortname": "directMix",
 							"address": "/Reed_pipe/Voicing/directMix",
-							"index": 304,
+							"index": 272,
 							"meta": [
 								{ "1": "" }
 							],
@@ -634,7 +660,7 @@
 							"varname": "fEntry23",
 							"shortname": "radiationCutoff",
 							"address": "/Reed_pipe/Voicing/radiationCutoff",
-							"index": 88,
+							"index": 56,
 							"meta": [
 								{ "2": "" },
 								{ "unit": "Hz" }
@@ -650,7 +676,7 @@
 							"varname": "fEntry30",
 							"shortname": "harmonic2Gain",
 							"address": "/Reed_pipe/Voicing/harmonic2Gain",
-							"index": 152,
+							"index": 120,
 							"meta": [
 								{ "3": "" },
 								{ "unit": "dB" }
@@ -666,7 +692,7 @@
 							"varname": "fEntry31",
 							"shortname": "harmonic3Gain",
 							"address": "/Reed_pipe/Voicing/harmonic3Gain",
-							"index": 160,
+							"index": 128,
 							"meta": [
 								{ "4": "" },
 								{ "unit": "dB" }
@@ -682,7 +708,7 @@
 							"varname": "fEntry32",
 							"shortname": "harmonic4Gain",
 							"address": "/Reed_pipe/Voicing/harmonic4Gain",
-							"index": 168,
+							"index": 136,
 							"meta": [
 								{ "5": "" },
 								{ "unit": "dB" }
@@ -698,7 +724,7 @@
 							"varname": "fEntry33",
 							"shortname": "harmonic5Gain",
 							"address": "/Reed_pipe/Voicing/harmonic5Gain",
-							"index": 176,
+							"index": 144,
 							"meta": [
 								{ "6": "" },
 								{ "unit": "dB" }
@@ -714,7 +740,7 @@
 							"varname": "fEntry34",
 							"shortname": "harmonic6Gain",
 							"address": "/Reed_pipe/Voicing/harmonic6Gain",
-							"index": 184,
+							"index": 152,
 							"meta": [
 								{ "7": "" },
 								{ "unit": "dB" }
@@ -730,7 +756,7 @@
 							"varname": "fEntry35",
 							"shortname": "harmonic7Gain",
 							"address": "/Reed_pipe/Voicing/harmonic7Gain",
-							"index": 192,
+							"index": 160,
 							"meta": [
 								{ "8": "" },
 								{ "unit": "dB" }
@@ -746,7 +772,7 @@
 							"varname": "fEntry36",
 							"shortname": "harmonic8Gain",
 							"address": "/Reed_pipe/Voicing/harmonic8Gain",
-							"index": 200,
+							"index": 168,
 							"meta": [
 								{ "9": "" },
 								{ "unit": "dB" }

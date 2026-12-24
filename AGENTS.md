@@ -19,8 +19,10 @@ The Faust port of [VibeOrgan](https://github.com/pemaceelectro-cmd/vibeorgan), a
 2. **48 kHz.** The engine always runs at this rate; the hosts convert. The tables of the churches are in samples.
 3. **Voices in double, churches in single** precision. Voices must also hold in single, for the other architectures.
 4. **`tests/*-baseline.json`** accept a deviation of faustcheck only with its reason, written by hand.
-5. **Speed is measured**, in cycles and against the version before. The C++ of the churches is written with `-ss 3`
-   for clang's SLP vectorizer; without `-ss 3` that vectorizer does nothing for them. Before adding a state or a
+5. **Speed is measured**, in cycles and against the version before. `make web` passes the wasm through `wasm-opt`,
+   which the pipes need. Before adding a state or a
    product to a pipe, read the generated loop: faust-rs shares neither a tick inside two loops nor a sum it flattens.
-6. The version is that of `scripts/version.py`; `CHANGELOG.md` has a section for it. A tag `vX.Y.Z` makes
+6. **The Faust libraries first.** A block that exists in them is called, not written again. One written here has its
+   reason next to it: a result the libraries do not give, or a cost, measured.
+7. The version is that of `scripts/version.py`; `CHANGELOG.md` has a section for it. A tag `vX.Y.Z` makes
    GitHub build and publish the release (`.github/workflows/plugins.yml`).
