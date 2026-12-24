@@ -143,6 +143,7 @@ def markdown(bl):
             out += ['', f'## {m[1].strip()}', '']
             i += 1
             while not re.match(r'//=+$', LINES[i]):
+                assert re.match(r'//( |$)', LINES[i]), f'line {i + 1}: the section {m[1].strip()} is not closed (a title that is not for the page: //*** title ***)'
                 out.append(LINES[i][3:])
                 i += 1
         m = re.match(r'//-+`\(%s\.\)(\w+)`' % PREFIX, l)

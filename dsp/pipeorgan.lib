@@ -70,7 +70,7 @@ fi = library("filters.lib");
 si = library("signals.lib");
 ro = library("routes.lib");
 
-//=============================== Internal: helpers ===============================
+//****************************** Internal: helpers ******************************
 _ite(c, t, e) = select2(c, e, t);                    // c ? t : e
 _named(1, f) = f;                                    // _named(n, f): a block of n inputs, given to f as one list
 _named(n, f) = \(x).(_named(n - 1, \(l).(f((x, l)))));
@@ -83,7 +83,7 @@ _sq(x) = x * x;
 _airDensity = 1.2;
 _soundSpeed = 343.0;
 
-//=============================== Internal: filter design ===============================
+//****************************** Internal: filter design ******************************
 // Coefficients are lists of five: b0, b1, b2, a1, a2, for fi.tf22t.
 _biquad(b0, b1, b2, a1, a2) = fi.tf22t(b0, b1, b2, a1, a2);
 _tan(c, fs) = tan(ma.PI * _clamp(c, 1, 0.499 * fs) / fs);
@@ -104,7 +104,7 @@ _decimator(k, c, fs, on) = _ite(on, b, 1), _ite(on, 2 * b, 0), _ite(on, b, 0),
 // Four sections in a row, the coefficients after the signal.
 _eighth(x) = _named(20, \(l).(x : seq(k, 4, _biquad(_nth(l, 5 * k), _nth(l, 5 * k + 1), _nth(l, 5 * k + 2), _nth(l, 5 * k + 3), _nth(l, 5 * k + 4)))));
 
-//=============================== Internal: random numbers ===============================
+//****************************** Internal: random numbers ******************************
 // The generator of the original: xorshift32, one per pipe.
 _xorshift(s) = c with {
   a = s xor (s << 13);
@@ -152,7 +152,7 @@ fastTanh(x) = ma.signum(x) * _ite(a >= 12, 1, min(1, _ite(a <= 1, near, far))) w
          + 0.0006625258799171842) * z + 0.03188405797101449) * z + 0.48) * z + 1);
 };
 
-//=============================== Internal: envelopes ===============================
+//****************************** Internal: envelopes ******************************
 // A linear ADSR as the original's: stages 0 idle, 1 attack, 2 decay, 3 sustain, 4 release.
 // att and dec are increments per sample, rel the length of the release in samples.
 // Outputs: value, stage.
@@ -167,7 +167,7 @@ _adsr(gate, att, dec, sus, rel) = tick ~ (_, _, _) : (_, _, !) with {
   };
 };
 
-//=============================== Internal: flue pipes, design ===============================
+//****************************** Internal: flue pipes, design ******************************
 //----------------------`(po.)flueOversampling`-----------------------------------------
 // How many times per sample the loop of a flue pipe runs: 1, 4, 8 or 16 according to its pitch, for its jet to cross
 // the mouth in enough steps.
@@ -320,7 +320,7 @@ _flueDesign = _named(_flueParameters, design) with {
   };
 };
 
-//=============================== Internal: flue pipes, one step of the voice ===============================
+//****************************** Internal: flue pipes, one step of the voice ******************************
 // Runs flueOversampling(f) times per sample. Inputs: the random seed, gate, the wind on the pipe (1: nominal),
 // closed, the share of the wave a hole at half length lets out, the turbulence of the jet, then the coefficients
 // of _flueDesign. Outputs: the sound, after the anti-aliasing filter.
@@ -446,7 +446,7 @@ _flueStep = _named(6 + 9 + 22 + 41, step) with {
   };
 };
 
-//=============================== Internal: what follows the voice ===============================
+//****************************** Internal: what follows the voice ******************************
 // Radiation: six resonances in parallel at the modes of the bore. Coefficients: for each b0, a1, a2, weight.
 _modes(f, reed, closed, r, taper, length, wallGain) = par(k, 6, mode(k + 1)) with {
   outlet = r * taper;
@@ -521,7 +521,7 @@ _life(gate, tailMin, tailMax, fadeStep, x) = tick ~ (_, _, _, _, _, _) : (!, !, 
   };
 };
 
-//=============================== Internal: the wind on a pipe ===============================
+//****************************** Internal: the wind on a pipe ******************************
 // The wind on a pipe: the wind of its chest (1: nominal), as the pipe feels it, with its drift.
 _pipeWind(v, seed, wind) = max(0, (1 + v.wind_sensitivity * (wind - 1)) * _wander(seed, v.wander_depth, v.wander_rate_hz));
 
@@ -587,7 +587,7 @@ fluePipe(v, f, seed, gate, wind) = voice * v.outputLevel * level : body : \(y).(
   life = _life(gate, d(72), d(73), d(74));
 };
 
-//=============================== Internal: reed pipes ===============================
+//****************************** Internal: reed pipes ******************************
 _reedParameters = 22;
 _reedOversampling = 4;
 _reedDesign = _named(_reedParameters, design) with {
@@ -756,7 +756,7 @@ stopPipe(pipe, stop, freq, gate, wind) = pipe(v[bore = v.bore * nominal / freq;]
   v = stop(key);
 };
 
-//=============================== Internal: controls of one pipe ===============================
+//****************************** Internal: controls of one pipe ******************************
 // The labels are the names of the fields of the banks (banks/*.json), so that a host can set a pipe by name.
 _flueUI = environment {
   pressure = nentry("v:[1]Wind/[0]pressure", 0.67, 0, 4, 0.0001);
@@ -917,7 +917,7 @@ declare reedPipe_ui author "Grame, after VibeOrgan by Pemace Electro";
 declare reedPipe_ui license "GPL-3.0-only";
 reedPipe_ui(wind) = hgroup("Reed pipe", _pipeUI(reedPipe(_reedUI), wind));
 
-//=============================== Internal: smoothing ===============================
+//****************************** Internal: smoothing ******************************
 // One-pole smoothing towards x over seconds, which starts on its target.
 _glide(seconds, x) = go ~ _ with { go(y) = _ite(_first, x, y + (1 - exp(-1 / (seconds * ma.SR))) * (x - y)); };
 
@@ -1064,7 +1064,7 @@ windSupply_ui(n) = hgroup("Wind", par(i, n, vgroup("[%i]Division %i", tremulant(
     nentry("load[unit:cm2]", 0, 0, 100000, 0.0001));
 };
 
-//=============================== Internal: image sources ===============================
+//****************************** Internal: image sources ******************************
 _churchRate = 48000.0;                              // the tables of the churches are in samples at this rate
 _samples(d) = int(max(0, d));
 _tap(d, x) = (1 - d + int(d)) * (x @ int(d)) + (d - int(d)) * (x @ (int(d) + 1));

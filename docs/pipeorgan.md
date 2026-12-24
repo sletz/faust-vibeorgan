@@ -59,52 +59,8 @@ parameter; `stops.lib` has seven stops, and the controls of `fluePipe_ui` and `r
 list every field with its range, its unit and a usable value. The parameters that shape
 the filters are read when a note starts.
 
-## Internal: helpers
+## Tools
 
-e(c, t, e) = select2(c, e, t);                    // c ? t : e
-med(1, f) = f;                                    // _named(n, f): a block of n inputs, given to f as one list
-med(n, f) = \(x).(_named(n - 1, \(l).(f((x, l)))));
-h(l, k) = ba.take(k + 1, l);
-tOf(block, k) = block : ba.selector(k, outputs(block));
-amp(x, lo, hi) = max(lo, min(hi, x));
-rst = 1 - 1';
-(x) = x * x;
-
-rDensity = 1.2;
-undSpeed = 343.0;
-
-============================== Internal: filter design ===============================
-Coefficients are lists of five: b0, b1, b2, a1, a2, for fi.tf22t.
-quad(b0, b1, b2, a1, a2) = fi.tf22t(b0, b1, b2, a1, a2);
-n(c, fs) = tan(ma.PI * _clamp(c, 1, 0.499 * fs) / fs);
-wpass1(c, fs) = b, b, 0, (k - 1) / (k + 1), 0 with { k = _tan(c, fs); b = k / (k + 1); };
-ghpass2(c, fs) = n, -2 * n, n, 2 * (k * k - 1) * n, (1 - sqrt(2) * k + k * k) * n
-ith { k = _tan(c, fs); n = 1 / (1 + sqrt(2) * k + k * k); };
-A resonance of gain 1 at f.
-ak(f, q, fs) = 1 - g, 0, g - 1, -2 * g * cos(w), 2 * g - 1
-ith { w = 2 * ma.PI * f / fs; g = 1 / (1 + tan(w / (2 * q))); };
-RBJ peaking equaliser; alpha = sin(w) / (2 q).
-ll(f, db, twiceQ, fs) = (1 + al * a) / a0, co / a0, (1 - al * a) / a0, co / a0, (1 - al / a) / a0
-ith { w = 2 * ma.PI * f / fs; a = pow(10, db / 40); al = sin(w) / twiceQ; co = -2 * cos(w); a0 = 1 + al / a; };
-Section k (0 to 3) of a Butterworth low-pass of order 8; identity when off.
-cimator(k, c, fs, on) = _ite(on, b, 1), _ite(on, 2 * b, 0), _ite(on, b, 0),
-                        _ite(on, 2 * (t * t - 1) * n, 0), _ite(on, (1 - d * t + t * t) * n, 0)
-ith { t = _tan(c, fs); d = 2 * cos(ma.PI * (2 * k + 1) / 16); n = 1 / (1 + d * t + t * t); b = t * t * n; };
-
-Four sections in a row, the coefficients after the signal.
-ghth(x) = _named(20, \(l).(x : seq(k, 4, _biquad(_nth(l, 5 * k), _nth(l, 5 * k + 1), _nth(l, 5 * k + 2), _nth(l, 5 * k + 3), _nth(l, 5 * k + 4)))));
-
-============================== Internal: random numbers ===============================
-The generator of the original: xorshift32, one per pipe.
-rshift(s) = c with {
- = s xor (s << 13);
- = a xor ((a >> 17) & 32767);
- = b xor (b << 5);
-
-polar(s) = 2 * (float(s) + _ite(s < 0, 4294967296.0, 0.0)) / 4294967295.0 - 1;
-eded(seed) = _ite(s == 0, 1, s) with { s = int(seed); };
-
-============================== Tools ==================================================
 Two functions of the pipes that are of use elsewhere.
 
 ---
@@ -132,24 +88,10 @@ os = library("oscillators.lib");
 fastTanh_test = po.fastTanh(2 * os.osc(440));
 ```
 
-## Internal: envelopes
+---
 
-A linear ADSR as the original's: stages 0 idle, 1 attack, 2 decay, 3 sustain, 4 release.
-att and dec are increments per sample, rel the length of the release in samples.
-Outputs: value, stage.
-sr(gate, att, dec, sus, rel) = tick ~ (_, _, _) : (_, _, !) with {
-ick(v1, s1, st1) = v, stage, st with {
- rise = gate > gate'; fall = gate < gate';
- s0 = _ite(rise, 1, _ite(fall, 4, s1));
- st = _ite(fall, v1 / rel, st1);
- up = min(1, v1 + att); down = max(sus, v1 - dec); out = max(0, v1 - st);
- v = _ite(s0 == 1, up, _ite(s0 == 2, down, _ite(s0 == 3, sus, _ite(s0 == 4, out, v1))));
- stage = _ite(s0 == 1, 1 + (up >= 1), _ite(s0 == 2, 2 + (down <= sus), _ite(s0 == 4, 4 * (out > 0), s0)));
-;
+### `(po.)flueOversampling`
 
-
-============================== Internal: flue pipes, design ===============================
----------------------`(po.)flueOversampling`-----------------------------------------
 How many times per sample the loop of a flue pipe runs: 1, 4, 8 or 16 according to its pitch, for its jet to cross
 the mouth in enough steps.
 
@@ -169,347 +111,9 @@ Where:
 po = library("pipeorgan.lib");
 flueOversampling_test = po.flueOversampling(440);
 ```
--------------------------------------------------------------------------------------
-lare flueOversampling author "Grame, after VibeOrgan by Pemace Electro";
-lare flueOversampling license "GPL-3.0-only";
-eOversampling(f) = _ite(s <= 2000, 1, _ite(s <= 7000, 4, _ite(s <= 12544, 8, 16)))
-ith { s = f * 48000 / ma.SR; };
 
-Radius at the mouth (m), and share of the wave kept by the walls in a round trip.
-dius(diameter) = max(0.00015, diameter * 0.0005);
-llGain(f, diameter, taper, lengthRatio, halves) = exp(0 - min(0.7, 2 * length * alpha)) with {
- = _radius(diameter);
-ength = max(0.001, _soundSpeed * lengthRatio / (2 * f * halves));
-ame = abs(taper - 1) < 1e-8;
-nv = _ite(same, 1 / r, log(taper) / (r * _ite(same, 1, taper - 1)));
-lpha = sqrt(ma.PI * f * 1.5e-5) / _soundSpeed * (1 + 0.4 / sqrt(0.71)) * inv;
+## Pipes
 
-
-Losses of the bore in a round trip, less the wall loss at f: a low-pass fitted on the
-fundamental and on a higher mode.
-reLoss(f, closed, r, wallGain, rate) = par(i, 5, _ite(level <= 1, one(i), two(i))) with {
-all = 0 - log(wallGain);
-adiation = _ite(closed, 0, 5);
-arget(n) = exp(0 - wall * (2 * sqrt(n) - 1) - radiation * _sq(2 * ma.PI * n * f / _soundSpeed * r) / 2);
-pper = _ite(3 * f > 0.4 * rate, 2, 3);
-1 = target(1); h2 = target(upper);
-1 = tan(ma.PI * f / rate); t2 = tan(ma.PI * min(0.499, upper * f / rate));
-atio = h1 * h1 / (h2 * h2);
-lope = ratio > 1 + 1e-9;
-ver = _ite(slope, ratio - 1, 1);
-2 = _ite(slope, max(0, t2 * t2 - ratio * t1 * t1) / over, 1e6);
- = min(sqrt(k2), tan(0.45 * ma.PI));
-evel = _ite(k > 0, h1 * sqrt(1 + t1 * t1 / max(1e-30, k * k)), 2);
-ne = _nthOf((level * k / (1 + k), level * k / (1 + k), 0, (k - 1) / (1 + k), 0));
-/ second order, where the first cannot follow
-14 = _sq(t1 * t1); t24 = _sq(t2 * t2);
-Top = tan(0.45 * ma.PI);
-Min = t1 * pow(max(1e-30, 1 / (h1 * h1) - 1), -0.25);
-teep = t24 > ratio * t14;
-b = min(kTop, _ite(steep, max(pow(max(1e-30, t24 - ratio * t14) / over, 0.25), kMin), kMin));
-b = _ite(steep, min(1, h1 * sqrt(1 + t14 / _sq(kb * kb))), 1);
- = 1 / (1 + sqrt(2) * kb + kb * kb);
- = lb * kb * kb * n;
-wo = _nthOf((b, 2 * b, b, 2 * (kb * kb - 1) * n, (1 - sqrt(2) * kb + kb * kb) * n));
-
-hOf(l, k) = _nth(l, k);
-
-|(b0 + b1 e + b2 e^2) / (1 + a1 e + a2 e^2)| at the angle w.
-gnitude(w, b0, b1, b2, a1, a2) = sqrt(m(b0, b1, b2) / m(1, a1, a2)) with {
-(x, y, z) = _sq(x + y * cos(w) + z * cos(2 * w)) + _sq(y * sin(w) + z * sin(2 * w));
-
-
-Everything a flue pipe computes from its parameters when a note starts. Two blocks: the
-voice at the internal rate, and what follows at the sample rate.
-ueParameters = 37;
-ueDesign = _named(_flueParameters, design) with {
-esign(l) = env, jet, filters, tail with {
- p(k) = _nth(l, k);
- f = p(0); boreMs = p(1); toneGain = p(2); toneLimit = p(3); chiffDb = p(4);
- pressure = p(5); jetRatio = p(6); jetOffset = p(7); lengthRatio = p(8); closed = p(9) > 0.5;
- diameter = p(10); taper = p(11); excCutoff = p(12); outputHighpass = p(13); radiationCutoff = p(14);
- noiseAttack = p(15); noiseSustain = p(16); excitationScale = p(17);
- windAttack = p(18); windDecay = p(19); windSustain = p(20); windRelease = p(21);
- chiffAttack = p(22); chiffDecay = p(23); chiffRelease = p(24); chiffPeriods = p(25);
- jetHeight = p(26); cutUp = p(27); labiumOffset = p(28); convection = p(29); growth = p(30);
- pressureRise = p(31); mouthLoss = p(32); mouthWidth = p(33); tonePeriods = p(34);
- cutUpSlope = p(35); speakingMode = p(36);
- N = flueOversampling(f);
- rate = ma.SR * N;
- period = 1000 / f;
-
- // envelopes: increments per internal sample
- inc(s) = 1 / max(1, s * rate);
- chiffTime = _ite(chiffPeriods > 0, min(chiffDecay, max(0.03, chiffPeriods / f)), chiffDecay);
- chiffGain = pow(10, (chiffDb + 15 * log10(chiffDecay / chiffTime)) / 20);
- noise = min(max(2, noiseAttack), noiseAttack * chiffGain);
- steady = _ite(noise > 0, min(1, noiseAttack * noiseSustain / max(1e-30, noise)), noiseSustain);
- wRel = max(1, _clamp(period * 4, 12, 80) * 0.001 * windRelease * rate);
- cRel = max(1, _clamp(period * 2, 10, 50) * 0.001 * chiffRelease * rate);
- env = inc(_clamp(period * 2, 3, 30) * 0.001 * windAttack),
-       (1 - windSustain) * inc(_clamp(period * 3, 5, 60) * 0.001 * windDecay), windSustain, wRel,
-       inc(_clamp(period * 1.5, 2, 20) * 0.001 * chiffAttack), (1 - steady) * inc(chiffTime), steady, cRel,
-       noise * excitationScale;
-
- // the jet, in units of the nominal foot pressure and jet velocity
- p0 = 750 * pressure;
- u0 = 0.9 * sqrt(2 * p0 / _airDensity);
- sounding = f * _ite(closed, 2 * speakingMode - 1, speakingMode);  // the mode the pipe is voiced on
- transit = cutUp * pow(max(1, sounding / 261.6255653), 0 - cutUpSlope) * max(jetRatio / f + jetOffset / 1000, 2 / rate);
- w = 0.4 * u0 * transit;                                  // mouth height (m)
- tau = max(w / (convection * u0), 3 / rate);              // time from the flue to the lip
- h = jetHeight * w; b = 0.4 * h; r = _radius(diameter);
- cd2 = 2 * 0.81;
- crossing = 1 / (tau * rate);
- amp = 2.5 * exp(growth / jetHeight);
- source = cd2 * 4 / ma.PI * sqrt(2 * h * w) * b / (w * u0) * rate;
- z = cd2 * _soundSpeed * 4 * mouthWidth * w / (u0 * 2 * r);
- mass = cd2 * w / u0 * rate;
- area = mouthWidth * ma.PI * 2 * r * w;                   // of the mouth (m^2)
- end = 0.6133 * sqrt(area / ma.PI);
- kr = 2 * cd2 / u0 * end * rate;
- resistance = cd2 / u0 * 4 * ma.PI * _soundSpeed * end * end / area;
- radiation = resistance * kr / (resistance + kr);
- radiationPole = _clamp((kr - resistance) / (kr + resistance), -0.999, 0.999);
- foot = 1 / (1.5 * pressureRise * 0.001 * rate);
- footStep = _clamp(int(1 / (1.5 * foot) / 16), 1, 8);
- reach = max(16, pow(2, ceil(log(8 * tau * rate + 8) / log(2)))) - 5;  // longest delay of the jet
- toneCorner = tan(ma.PI * min(0.45, crossing));
- bore = boreMs * 0.001 * rate;
- jet = crossing, amp, labiumOffset / 0.4, source, z, mass, 0.81 * mouthLoss, u0 / h / rate, foot, footStep,
-       reach, amp * p0 / 500 * 4 * mouthWidth, wallGain, radiation, radiationPole,
-       toneGain, toneLimit, tonePeriods * rate / sounding, toneCorner, bore,
-       exp(0 - bore / (_clamp(6 / f, 0.012, 0.06) * rate)), 0.5 * rate / f;
-
- wallGain = _wallGain(f, diameter, taper, lengthRatio, 1 + closed);
- loss = _boreLoss(f, closed, r, wallGain, rate);
- filters = _lowpass1(excCutoff, rate), loss, _highpass2(outputHighpass, rate), _lowpass1(radiationCutoff, rate),
-           par(k, 4, _decimator(k, 0.45 * ma.SR, rate, N > 1)), N;
-
- // How long the pipe rings once its wind is cut (samples), and the fade that ends it.
- om = 2 * ma.PI * f / rate;
- c = cos(om); s = sin(om);
- den = _sq(1 - radiationPole * c) + _sq(radiationPole * s);
- yr = mass * (1 - c) + radiation * ((1 - c) * (1 - radiationPole * c) + radiationPole * s * s) / den;
- yi = mass * s + radiation * (s * (1 - radiationPole * c) - (1 - c) * radiationPole * s) / den;
- turn = wallGain * (loss : _magnitude(om)) * sqrt((_sq(z - yr) + yi * yi) / (_sq(z + yr) + yi * yi));
- ring = _ite((turn > 0) & (turn < 1), 60 / (0 - 20 * log10(_clamp(turn, 1e-30, 1 - 1e-12)) / bore) / N, 0);
- releaseMin = ceil(max(wRel, cRel) / N);
- long = ring > 0.6 * ma.SR;
- tail = releaseMin, releaseMin + int(_ite(ring > 0.3 * ma.SR, ceil(min(ring, 0.6 * ma.SR)), 0.3 * ma.SR)),
-        1 / max(1, _ite(long, 0.15, 0.008) * ma.SR);
-;
-
-
-============================== Internal: flue pipes, one step of the voice ===============================
-Runs flueOversampling(f) times per sample. Inputs: the random seed, gate, the wind on the pipe (1: nominal),
-closed, the share of the wave a hole at half length lets out, the turbulence of the jet, then the coefficients
-of _flueDesign. Outputs: the sound, after the anti-aliasing filter.
-xJet = 4096; _maxBore = 4096; _maxReedBore = 8192;
-ueStep = _named(6 + 9 + 22 + 41, step) with {
-tep(l) = sound with {
- a(k) = _nth(l, k);
- seed = a(0); gate = a(1); wind = a(2); closed = a(3); hole = a(4); turbulence = a(5);
- e(k) = a(6 + k);
- j(k) = a(15 + k);
- crossing = j(0); amp = j(1); offset = j(2); sourceGain = j(3); z = j(4); mass = j(5); loss = j(6); band = j(7);
- foot = j(8); footStep = j(9); reach = j(10); output = j(11); wallGain = j(12); radiation = j(13); radiationPole = j(14);
- toneGain = j(15); toneLimit = j(16); toneLength = j(17); toneCorner = j(18); bore = j(19); damp = j(20); half = j(21);
- sos(k) = _biquad(a(37 + k), a(38 + k), a(39 + k), a(40 + k), a(41 + k));
-
- rise = gate > gate';
- adsrWind = _adsr(gate, e(0), e(1), e(2), e(3));
- windEnv = adsrWind : _, !;
- held = (adsrWind : !, _) == 3;
- chiff = _adsr(gate, e(4), e(5), e(6), e(7)) : _, !;
-
- // Two random numbers per step
- state2 = \(s).(_xorshift(_xorshift(_ite(_first, int(seed), s)))) ~ _;
- state1 = _xorshift(_ite(_first, int(seed), state2'));
- noise1 = _bipolar(state1); noise2 = _bipolar(state2);
-
- // The foot fills through the toe hole and empties through the flue; the speed of the jet is the root of its
- // pressure. While the wind holds, one step covers footStep samples and the speed is a ramp.
- foot1 = fill ~ (_, _) with {
-   fill(left1, span1) = left - 1, block with {
-     now = (left1 == 0) | (1 - held);
-     width = _ite(held, max(1, int(span1)), 1);
-     left = _ite(now, width, left1);
-     block = (now, width, held, 1.5 * windEnv / max(0.05, e(2)) * wind, foot, footStep) : ondemand(orifices);
-   };
-   orifices(width, held, chest, foot, footStep) = p, p1, width : \(p, p1, width).(_ite(held & (abs(p - p1) < 2e-4 * width), footStep, 1), p) with {
-     p = next ~ _; p1 = p';
-     next(p1) = max(0, p1 + foot * width * flow / (1 + foot * width * slope)) with {
-       gap = chest - p1; x = abs(gap) + 1e-4; q = p1 + 1e-4;
-       sx = sqrt(x) * 0.70710678118654752; sq = sqrt(q);
-       flow = gap / sx - p1 / sq;
-       slope = (0.5 * abs(gap) + 1e-4) / (x * sx) + (0.5 * p1 + 1e-4) / (q * sq);
-     };
-   };
- };
- left = (foot1 : _, !, !) + 1;
- pressure = foot1 : !, !, _;
- // the ramp of the speed, over the samples of the step
- target = sqrt(pressure);
- u = ramp ~ (_, _) : _, ! with {
-   ramp(u1, du1) = _ite(left > 1, u1 + du, target), du with { du = _ite(start, (target - u1) / left, du1); };
-   start = (left' <= 1) | (1 - held);
- };
-
- breath = noise1 : sos(0) : *(e(8) * chiff * u);
-
- // Convection: what left the flue reaches the lip after one crossing of the mouth, counted along the varying
- // speed of the jet. lag is the age of the newest sample older than that, between two of which t interpolates.
- phase = u * crossing : + ~ _;
- past(n) = phase @ int(max(0, min(_maxJet - 1, n)));
- lag = search ~ _ with {
-   search(l1) = min(l1 + 1 - _first, reach) : seq(i, 4, skip(2 ^ (3 - i)));
-   skip(s, l) = l - s * ((l - s >= 3) & (past(l - s) <= phase - 1));
- };
- p0 = past(lag); p1 = past(lag - 1);
- t = _ite(p1 > p0, _clamp((phase - 1 - p0) / _ite(p1 > p0, p1 - p0, 1), 0, 1), 0);
- tm = t + 1; ta = t - 1; tb = t - 2;
- // eta is one sample old already in the loop
- convected(eta) = 0 - t * ta * tb / 6 * eAt(1) + tm * ta * tb / 2 * eAt(0) - tm * t * tb / 2 * eAt(-1) + tm * t * ta / 6 * eAt(-2)
-   with { eAt(i) = eta @ int(max(0, min(_maxJet - 1, lag + i - 1))) * (lag + i >= 1); };
-
- wc = band * u;
- toneLeft = \(x).(_ite(rise, toneLength, max(0, x - 1))) ~ _;
- toneFade = min(1, 2 * toneLeft / max(1e-9, toneLength)) * min(u, 1) * toneLimit * (toneLeft > 0);
-
- // Mouth tone: a high-pass (state variable) of the flow split at the lip.
- tone(split) = toneFade * _outOf((toneLeft > 0, split, rise, toneCorner, toneGain / max(1e-30, toneLimit)) : ondemand(whistle), 0);
- whistle(split, rise, g, drive) = fastTanh(drive * (split : highpass)) with {
-   damping = sqrt(2);
-   a1 = 1 / (1 + g * (g + damping)); a2 = g * a1; a3 = g * a2;
-   highpass(x) = (x : tick ~ (_, _)) : !, !, _ with {
-     tick(s1, s2, x) = 2 * low - r1, 2 * base - r2, x - damping * low - base with {
-       r1 = s1 * (1 - rise); r2 = s2 * (1 - rise);
-       low = a1 * r1 + a2 * (x - r2);
-       base = r2 + a2 * r1 + a3 * (x - r2);
-     };
-   };
- };
-
- // The tap of the bore: five-point Lagrange; the loop holds one of the samples of delay.
- boreD = _clamp(bore, 3, _maxBore - 5);
- boreK = int(boreD) - 2;
- bu = boreD - boreK; b1 = bu - 1; b2 = bu - 2; b3 = bu - 3; b4 = bu - 4;
- boreTap(x) = b1 * b2 * b3 * b4 / 24 * at(0) - bu * b2 * b3 * b4 / 6 * at(1) + bu * b1 * b3 * b4 / 4 * at(2)
-            - bu * b1 * b2 * b4 / 6 * at(3) + bu * b1 * b2 * b3 / 24 * at(4)
-   with { at(i) = x @ (boreK - 1 + i); };
-
- // A hole at half length: an anti-node for the odd modes, a node for the even ones.
- halfK = int(min(_maxBore / 2 - 2, half));
- drained(x) = (1 - hole) * x + hole * (x @ halfK + (half - halfK) * (x @ (halfK + 1) - x @ halfK));
- // When the note ends, the mouth without its jet damps the bore.
- ending = _ite(gate, 1, 1 - _clamp(1 - pressure * 5, 0, 1) * (1 - damp));
-
- loop = body ~ (_, _, _) with {
-   body(boreIn, eta1, mouth1) = z * mouth + incoming, eta, mouth with {
-     follow = wc / (1 + wc);
-     jet = follow * convected(eta1) : + ~ *(1 - follow);
-     split = fastTanh(amp * jet - offset + breath);
-     entering = u * (1 + split);
-     source = sourceGain * (entering - entering');
-     returning = boreIn : boreTap : sos(5) : *(wallGain) : drained : *(ending);
-     incoming = _ite(closed, returning, 0 - returning);
-     radiated1 = radiation * (mouth1 - mouth1') : + ~ *(radiationPole);
-     zt = z + mass + radiation;
-     drive = source - 2 * incoming + (mass + radiation) * mouth1 - radiationPole * radiated1;
-     mouth = 2 * drive / (zt + sqrt(zt * zt + 4 * loss * abs(drive)));
-     eta = mouth / max(u, 0.05) + tone(split) + turbulence * min(u, 1) * noise2;
-   };
- };
- sound = (loop : !, !, _) * output : sos(10) : sos(15) : fastTanh : decimate;
- decimate(x) = _ite(over, _outOf((over, x, par(k, 20, a(57 + k))) : ondemand(_eighth), 0), x);
- over = a(77) > 1;
-;
-
-
-============================== Internal: what follows the voice ===============================
-Radiation: six resonances in parallel at the modes of the bore. Coefficients: for each b0, a1, a2, weight.
-des(f, reed, closed, r, taper, length, wallGain) = par(k, 6, mode(k + 1)) with {
-utlet = r * taper;
-one = min(1, abs(log(taper)) / log(5));
-nd = 0.6 * outlet;                                        // a reed's end correction
-ode(k) = b, a1, a2, w with {
- center = _ite(reed, (1 - cone) * (2 * k - 1) * _soundSpeed / (4 * (length + end)) + cone * k * _soundSpeed / (2 * (length + end)),
-                     f * _ite(closed, 2 * k - 1, k) * (1 + 0.035 * cone * (k - 1)));
- on = (center > 10) & (center < 0.44 * ma.SR);
- c = _clamp(center, 10, 0.44 * ma.SR);
- ka = 2 * ma.PI * c * outlet / _soundSpeed;
- q = _clamp(5 / (1 + 2 * ka + 8 * (1 - wallGain)), 1.25, 8);
- b = _peak(c, q, ma.SR) : _, !, !, !, !;
- a1 = _peak(c, q, ma.SR) : !, !, !, _, !;
- a2 = _peak(c, q, ma.SR) : !, !, !, !, _;
- w = on * _ite(reed, 0.85, 0.25) * (0.5 + ka / (1 + ka)) / pow(k, 0.35);
-;
-
-diate(l, x) = (x + sum(k, 6, c(k, 3) * _biquad(c(k, 0), 0, 0 - c(k, 0), c(k, 1), c(k, 2), x))) / (1 + sum(k, 6, c(k, 3)))
-ith { c(k, i) = _nth(l, 4 * k + i); };
-
-Voicing: the trims of the harmonics from the second (dB), faded towards the Nyquist frequency, then a formant
-at a fixed frequency. Coefficients: for each b0, b2, a1, a2.
-de(center) = x * x * (3 - 2 * x) with { x = _clamp(log(0.45 * ma.SR / center) / log(0.45 / 0.14), 0, 1); };
-im(center, db, twiceQ) = _bell(min(center, 0.45 * ma.SR), db * _fade(center), twiceQ, ma.SR) : _, !, _, _, _;
-rmant(f, hz, slope, db, q) = _trim(center, _ite(hz > 0, db * above * above * (3 - 2 * above), 0), 2 * q) with {
-/ without a formant the section is neutral: at a frequency where it stays so in single precision
-enter = _ite(hz > 0, max(1, hz) * pow(f / 139, slope), 1000);
-bove = _clamp((center / f - 1.5) / 1.5, 0, 1);
-
-ice(n, l) = seq(k, n, bell(k)) with {
-ell(k) = fi.tf22t(c(k, 0), c(k, 2), c(k, 1), c(k, 2), c(k, 3));
-(k, i) = _nth(l, 4 * k + i);
-
-
-The slow drift of the wind of a pipe: a new random value rate times per second, joined by a smoothstep.
-nder(seed, depth, rate) = 1 + depth * (from + (to - from) * t * t * (3 - 2 * t)) with {
-tart = _seeded(int(seed) * 747796405 + (-1403630843));
-tep = rate / ma.SR;
-tate = tick ~ (_, _, _, _) with {
- tick(phase1, s1, from1, to1) = phase, s, from, to with {
-   p = phase1 + step; wrap = p >= 1;
-   phase = p - wrap;
-   begun = _xorshift(start);
-   s = _ite(_first, _xorshift(begun), _ite(wrap, _xorshift(s1), s1));
-   from = _ite(_first, _bipolar(begun), _ite(wrap, to1, from1));
-   to = _bipolar(s);
- };
-;
-hase = state : _, !, !, !; from = state : !, !, _, !; to = state : !, !, !, _;
- = phase;
-
-
-Lifetime of a voice. Once the gate falls the pipe rings for tailMax samples at most, less when its output has been
-silent for 10 ms after tailMin samples; fadeStep is the slope of the last fade-out. Outputs: gain, and 1 while the
-pipe sounds.
-fe(gate, tailMin, tailMax, fadeStep, x) = tick ~ (_, _, _, _, _, _) : (!, !, !, _, !, _) : \(tail, edge).(edge, (gate | (tail > 0))) with {
-uick = max(1, int(0.008 * ma.SR));
-ick(age1, energy1, quiet1, tail1, fading1, edge1) = age, energy, quiet, max(0, tail - 1), fading, edge with {
- fall = gate < gate';
- listening = (1 - gate) * (_ite(fall, 0, fading1) == 0);
- age = _ite(fall, 0, age1) + listening;
- energy = _ite(listening, max(abs(x), _ite(fall, 1, energy1) * 0.995), energy1);
- quiet = listening * _ite((age >= tailMin) & (energy < 1e-6), _ite(fall, 0, quiet1) + 1, 0);
- end = quiet >= int(ma.SR / 100);
- fading = _ite(fall, 0, fading1) | end;
- tail0 = _ite(gate, 0, _ite(fall, tailMax, tail1));
- tail = _ite(end, min(tail0, quick), tail0);
- target = _ite(gate, 1, min(1, tail * fadeStep));
- step = 1 / max(1, 0.002 * ma.SR);
- edge = edge1 + _clamp(target - edge1, 0 - step, step);
-;
-
-
-============================== Internal: the wind on a pipe ===============================
-The wind on a pipe: the wind of its chest (1: nominal), as the pipe feels it, with its drift.
-peWind(v, seed, wind) = max(0, (1 + v.wind_sensitivity * (wind - 1)) * _wander(seed, v.wander_depth, v.wander_rate_hz));
-
-ims(v) = v.harmonic2Gain, v.harmonic3Gain, v.harmonic4Gain, v.harmonic5Gain, v.harmonic6Gain, v.harmonic7Gain, v.harmonic8Gain;
-rmantOf(v) = v.formant_hz, v.formant_slope, v.formant_gain_db, v.formant_q;
-
-============================== Pipes ==================================================
 One pipe, from its voicing, a pitch and a gate.
 
 ---
@@ -544,89 +148,10 @@ os = library("oscillators.lib");
 fluePipe_test = po.fluePipe(st.flue(0, 60), 261.63, 12345, os.lf_squarewavepos(2), 1);
 ```
 
-## Internal: reed pipes
+---
 
-edParameters = 22;
-edOversampling = 4;
-edDesign = _named(_reedParameters, design) with {
-esign(l) = coefs, shape with {
- p(k) = _nth(l, k);
- f = p(0); boreMs = p(1); ratio = p(2); cents = p(3); stiffness = p(4); contact = p(5); lossRatio = p(6);
- radiationCutoff = p(7); windAttack = p(8); windRelease = p(9); diameter = p(10); taper = p(11); lengthRatio = p(12);
- reflection = p(13); trim(i) = p(14 + i); formantHz = p(21);
- rate = ma.SR * _reedOversampling;
- rf = f * ratio * pow(2, cents / 1200);
- substeps = max(4, ceil(2 * ma.PI * rf / rate * sqrt(1 + contact + 12 * stiffness) / 0.12));
- smooth(hz) = 1 - exp(-2 * ma.PI * hz / rate);
- release = 1 / max(1, rate * _clamp(windRelease, 0.001, 1));
- wallGain = _wallGain(f, diameter, taper, lengthRatio, 1);
- coefs = substeps, 2 * ma.PI * rf / (substeps * rate), smooth(min(0.45 * rate, f * lossRatio)),
-   smooth(min(0.45 * rate, radiationCutoff)), smooth(min(12, 0.25 * f)), 1 - exp(-1 / (rate * windAttack)),
-   1 - exp(-1 / (rate * max(0.001, windRelease / 5))), release, 1 / max(1, 0.003 * rate), boreMs * 0.001 * rate,
-   reflection * wallGain, par(k, 4, _decimator(k, 0.45 * ma.SR, rate, 1)), ceil(1 / release / _reedOversampling);
- length = max(0.001, _soundSpeed * lengthRatio / (2 * f));
- r = _radius(diameter);
- tail = _ite(formantHz > 0, 0, (trim(5) + trim(6)) / 2);   // H9 to H16, without a formant
- shape = _modes(f, 1, 0, r, taper, length, wallGain), par(i, 7, _trim((i + 2) * f, trim(i), 5 * (i + 2))),
-   par(i, 8, _trim((i + 9) * f, tail, 5 * (i + 9)));
-;
+### `(po.)reedPipe`
 
-
-One step of a reed, _reedOversampling times per sample.
-edStep = _named(16 + 31, step) with {
-tep(l) = sound with {
- a(k) = _nth(l, k);
- seed = a(0); gate = a(1); wind = a(2); pressure = a(3); outputLevel = a(4);
- damping = a(5); aeroGain = a(6); gap = a(7); stiffness = a(8); contact = a(9); contactDamping = a(10);
- coupling = a(11); flowGain = a(12); noiseLevel = a(13); directMix = a(14); curvature = a(15);
- c(k) = a(16 + k);
- substeps = c(0); h = c(1); lossA = c(2); radA = c(3); dcA = c(4); windOn = c(5); windOff = c(6);
- releaseStep = c(7); attackStep = c(8); bore = c(9); reflection = c(10);
- sos(k) = _biquad(c(11 + 5 * k), c(12 + 5 * k), c(13 + 5 * k), c(14 + 5 * k), c(15 + 5 * k));
- noise = _bipolar(\(s).(_xorshift(_ite(_first, int(seed), s))) ~ _);
-
- env = \(e).(_ite(gate, min(1, e + attackStep), max(0, e - releaseStep))) ~ _;
- clean = env > 0;                                    // the state is cleared once the note has ended
- supply = \(w).(clean * (w + _ite(gate, windOn, windOff) * (_ite(gate, pressure * wind, 0) - w))) ~ _;
-
- boreD = _clamp(bore, 3, _maxReedBore - 5);
- boreK = int(boreD) - 2;
- bu = boreD - boreK; b1 = bu - 1; b2 = bu - 2; b3 = bu - 3; b4 = bu - 4;
- boreTap(x) = b1 * b2 * b3 * b4 / 24 * at(0) - bu * b2 * b3 * b4 / 6 * at(1) + bu * b1 * b3 * b4 / 4 * at(2)
-            - bu * b1 * b2 * b4 / 6 * at(3) + bu * b1 * b2 * b3 / 24 * at(4)
-   with { at(i) = x @ (boreK - 1 + i); };
-
- loop = body ~ _ with {
-   body(boreIn) = clean * (source + reflection * lp), source, lp with {
-     lp = clean * lossA * boreTap(boreIn) : + ~ *(clean * (1 - lossA));
-     ac = fastTanh(lp);
-     x = (substeps, clean, h, damping, aeroGain * supply, stiffness, (0.06 + 0.04 * curvature) * supply - coupling * ac + noise * noiseLevel * supply,
-          gap, contact, contactDamping) : ondemand(tongue);
-     opening0 = max(0, gap - x);
-     opening = opening0 * (1 + 0.12 * (curvature - 0.5) * min(1, opening0));
-     flow = flowGain * opening * sqrt(max(0, supply - coupling * ac)) + noiseLevel * noise * supply * min(1, opening);
-     dc = clean * dcA * flow : + ~ *(clean * (1 - dcA));
-     source = flow - dc;
-   };
- };
- // The tongue: a mass on a spring that hardens, driven by the flow, against its shallot.
- tongue(clean, h, damping, aero, stiffness, push, gap, contact, contactDamping) = tick ~ (_, _) : _, ! with {
-   tick(x0, v0) = x, v with {
-     moving = clean * (1 - _first);
-     x1 = _ite(moving, x0, 0.001); v1 = v0 * moving;
-     beyond = max(0, x1 - gap);
-     v = v1 + h * (0 - x1 - stiffness * x1 * x1 * x1 + (aero * (1 - x1 * x1) - damping) * v1 + push - contact * beyond
-                   - (beyond > 0) * contactDamping * v1);
-     x = x1 + h * v;
-   };
- };
- source = loop : !, _, !; lp = loop : !, !, _;
- radiated = clean * radA * (directMix * source + (1 - directMix) * lp) : + ~ *(clean * (1 - radA));
- sound = outputLevel * fastTanh(radiated) * env * env * (3 - 2 * env) : seq(k, 4, sos(k));
-;
-
-
----------------------`(po.)reedPipe`-------------------------------------------------
 A reed pipe: trumpet, oboe, vox humana. Its outputs are those of `fluePipe`.
 It uses `ondemand`: faust-rs only.
 
@@ -652,22 +177,11 @@ st = library("stops.lib");
 os = library("oscillators.lib");
 reedPipe_test = po.reedPipe(st.reed(0, 60), 261.63, 12345, os.lf_squarewavepos(2), 1);
 ```
--------------------------------------------------------------------------------------
-lare reedPipe author "Grame, after VibeOrgan by Pemace Electro";
-lare reedPipe license "GPL-3.0-only";
-dPipe(v, f, seed, gate, wind) = voice : body : \(y).(y, life(y)) : \(y, edge, on).(y * edge, on) with {
-ise = gate > gate';
-arameters = f, v.bore, v.reedRatio, v.reedOffset, v.reedStiffness, v.contactStiffness, v.lossRatio, v.radiationCutoff,
- v.windAttack, v.windRelease, v.boreDiameter, v.boreTaper, v.lengthRatio, v.reflection, _trims(v), v.formant_hz * (v.formant_gain_db != 0);
-(k) = _outOf((rise, parameters) : ondemand(_reedDesign), k);
- = _pipeWind(v, seed, wind);
-oice = (_reedOversampling, seed, gate, w, v.pressure, v.outputLevel, v.reedDamping, v.aeroGain, v.reedGap, v.reedStiffness, v.contactStiffness,
-  v.contactDamping, v.coupling, v.flowGain, v.noiseLevel, v.directMix, v.reedCurvature, par(k, 31, d(k))) : ondemand(_reedStep);
-ody = _radiate(par(k, 24, d(32 + k))) : _voice(15, par(k, 60, d(56 + k))) : _voice(1, par(k, 4, _outOf((rise, f, _formantOf(v)) : ondemand(_formant), k)));
-ife = _life(gate, d(31), d(31) + int(0.3 * ma.SR), 1 / max(1, 0.008 * ma.SR));
 
+---
 
----------------------`(po.)stopPipe`-------------------------------------------------
+### `(po.)stopPipe`
+
 The pipe of a stop that a key plays: the voicing of the nearest key, tuned to the frequency
 asked for by its length.
 It uses `ondemand`: faust-rs only.
@@ -705,122 +219,9 @@ st = library("stops.lib");
 os = library("oscillators.lib");
 stopPipe_test = po.stopPipe(po.fluePipe, st.flue(2), 440, os.lf_squarewavepos(2), 1);
 ```
--------------------------------------------------------------------------------------
-lare stopPipe author "Grame, after VibeOrgan by Pemace Electro";
-lare stopPipe license "GPL-3.0-only";
-pPipe(pipe, stop, freq, gate, wind) = pipe(v[bore = v.bore * nominal / freq;], freq * v.multiplier, 12345 + 7919 * key, gate, wind) : *(v.gain), ! with {
-ey = int(rint(ba.hz2midikey(freq)));
-ominal = ba.midikey2hz(key);
- = stop(key);
 
+## Pipes for a host
 
-============================== Internal: controls of one pipe ===============================
-The labels are the names of the fields of the banks (banks/*.json), so that a host can set a pipe by name.
-ueUI = environment {
-ressure = nentry("v:[1]Wind/[0]pressure", 0.67, 0, 4, 0.0001);
-indAttack = nentry("v:[1]Wind/[1]windAttack", 2.8, 0.02, 50, 0.0001);
-indDecay = nentry("v:[1]Wind/[2]windDecay", 1, 0.02, 50, 0.0001);
-indSustain = nentry("v:[1]Wind/[3]windSustain", 0.95, 0, 1, 0.0001);
-indRelease = nentry("v:[1]Wind/[4]windRelease", 1, 0.02, 50, 0.0001);
-oot_pressure_rise = nentry("v:[1]Wind/[5]foot_pressure_rise[unit:ms]", 4, 0.2, 200, 0.0001);
-ander_depth = nentry("v:[1]Wind/[6]wander_depth", 0.004, 0, 0.05, 0.0001);
-ander_rate_hz = nentry("v:[1]Wind/[7]wander_rate_hz[unit:Hz]", 1.3, 0.05, 20, 0.0001);
-ind_sensitivity = nentry("v:[1]Wind/[8]wind_sensitivity", 1, 0, 2, 0.0001);
-etRatio = nentry("v:[2]Mouth/[0]jetRatio", 0.42, 0.01, 2.5, 0.0001);
-etOffset = nentry("v:[2]Mouth/[1]jetOffset[unit:ms]", 0, -10, 10, 0.0001);
-et_height = nentry("v:[2]Mouth/[2]jet_height", 0.35, 0.05, 1, 0.0001);
-ut_up = nentry("v:[2]Mouth/[3]cut_up", 0.7, 0.2, 3, 0.0001);
-ut_up_slope = nentry("v:[2]Mouth/[4]cut_up_slope", 0, -0.5, 0.5, 0.0001);
-abium_offset = nentry("v:[2]Mouth/[5]labium_offset", 0.1, -1, 1, 0.0001);
-et_convection = nentry("v:[2]Mouth/[6]jet_convection", 0.5, 0.2, 0.7, 0.0001);
-et_growth = nentry("v:[2]Mouth/[7]jet_growth", 0.5, 0.05, 1, 0.0001);
-outh_width = nentry("v:[2]Mouth/[8]mouth_width", 0.25, 0.1, 0.4, 0.0001);
-outh_loss = nentry("v:[2]Mouth/[9]mouth_loss", 2.8, 0, 10, 0.0001);
-urbulence = nentry("v:[2]Mouth/[10]turbulence", 0.1, 0, 1, 0.0001);
-peaking_mode = nentry("v:[2]Mouth/[11]speaking_mode", 1, 1, 3, 1);
-outh_tone_periods = nentry("v:[2]Mouth/[12]mouth_tone_periods", 14, 0, 100, 0.0001);
-one_gain = nentry("v:[2]Mouth/[13]tone_gain", 0, 0, 1000000000, 0.0001);
-one_limit = nentry("v:[2]Mouth/[14]tone_limit", 0, 0, 1000000000, 0.0001);
-oiseAttack = nentry("v:[3]Chiff/[0]noiseAttack", 0.448807382, 0, 4, 0.0001);
-oiseSustain = nentry("v:[3]Chiff/[1]noiseSustain", 0.0623875657, 0, 1, 0.0001);
-xcitationScale = nentry("v:[3]Chiff/[2]excitationScale", 0.33, 0, 2, 0.0001);
-xcCutoff = nentry("v:[3]Chiff/[3]excCutoff[unit:Hz]", 327.031957, 20, 20000, 0.0001);
-hiffAttack = nentry("v:[3]Chiff/[4]chiffAttack", 1, 0.02, 50, 0.0001);
-hiffDecay = nentry("v:[3]Chiff/[5]chiffDecay[unit:s]", 0.1, 0.001, 2, 0.0001);
-hiffRelease = nentry("v:[3]Chiff/[6]chiffRelease", 1, 0.02, 50, 0.0001);
-hiff_periods = nentry("v:[3]Chiff/[7]chiff_periods", 20, 0, 200, 0.0001);
-hiff_db = nentry("v:[3]Chiff/[8]chiff_db[unit:dB]", 0, -12, 12, 0.0001);
-ore = nentry("v:[4]Bore/[0]bore[unit:ms]", 7, 0, 80, 0.0001);
-engthRatio = nentry("v:[4]Bore/[1]lengthRatio", 0.47, 0.01, 10, 0.0001);
-losed = nentry("v:[4]Bore/[2]closed", 0, 0, 1, 1);
-oreDiameter = nentry("v:[4]Bore/[3]boreDiameter[unit:mm]", 67.0603219, 0.1, 1200, 0.0001);
-oreTaper = nentry("v:[4]Bore/[4]boreTaper", 1, 0.05, 20, 0.0001);
-ode_hole = nentry("v:[4]Bore/[5]node_hole", 0, 0, 0.5, 0.0001);
-utputLevel = nentry("v:[5]Voicing/[0]outputLevel", 0.221787816, 0, 4, 0.0001);
-utputHighpass = nentry("v:[5]Voicing/[1]outputHighpass[unit:Hz]", 20, 1, 1000, 0.0001);
-adiationCutoff = nentry("v:[5]Voicing/[2]radiationCutoff[unit:Hz]", 6500, 50, 24000, 0.0001);
-armonic2Gain = nentry("v:[5]Voicing/[3]harmonic2Gain[unit:dB]", 16.098, -48, 48, 0.0001);
-armonic3Gain = nentry("v:[5]Voicing/[4]harmonic3Gain[unit:dB]", -5.57, -48, 48, 0.0001);
-armonic4Gain = nentry("v:[5]Voicing/[5]harmonic4Gain[unit:dB]", 4.133, -48, 48, 0.0001);
-armonic5Gain = nentry("v:[5]Voicing/[6]harmonic5Gain[unit:dB]", -5.002, -48, 48, 0.0001);
-armonic6Gain = nentry("v:[5]Voicing/[7]harmonic6Gain[unit:dB]", -2.256, -48, 48, 0.0001);
-armonic7Gain = nentry("v:[5]Voicing/[8]harmonic7Gain[unit:dB]", -3.693, -48, 48, 0.0001);
-armonic8Gain = nentry("v:[5]Voicing/[9]harmonic8Gain[unit:dB]", -6.846, -48, 48, 0.0001);
-ormant_hz = nentry("v:[5]Voicing/[10]formant_hz[unit:Hz]", 0, 0, 8000, 0.0001);
-ormant_slope = nentry("v:[5]Voicing/[11]formant_slope", 0, 0, 1, 0.0001);
-ormant_gain_db = nentry("v:[5]Voicing/[12]formant_gain_db[unit:dB]", 0, -24, 24, 0.0001);
-ormant_q = nentry("v:[5]Voicing/[13]formant_q", 4, 0.5, 20, 0.0001);
-
-edUI = environment {
-ressure = nentry("v:[1]Wind/[0]pressure", 1, 0, 4, 0.0001);
-indAttack = nentry("v:[1]Wind/[1]windAttack", 0.026, 0.0005, 2, 0.0001);
-indRelease = nentry("v:[1]Wind/[2]windRelease", 0.025, 0.001, 1, 0.0001);
-ander_depth = nentry("v:[1]Wind/[3]wander_depth", 0.003, 0, 0.05, 0.0001);
-ander_rate_hz = nentry("v:[1]Wind/[4]wander_rate_hz[unit:Hz]", 1.4, 0.05, 20, 0.0001);
-ind_sensitivity = nentry("v:[1]Wind/[5]wind_sensitivity", 1, 0, 2, 0.0001);
-eedRatio = nentry("v:[2]Reed/[0]reedRatio", 0.81, 0.25, 3, 0.0001);
-eedOffset = nentry("v:[2]Reed/[1]reedOffset[unit:cent]", -140.153327, -2400, 2400, 0.0001);
-eedDamping = nentry("v:[2]Reed/[2]reedDamping", 0.06, 0.002, 1, 0.0001);
-eroGain = nentry("v:[2]Reed/[3]aeroGain", 0.52, 0, 4, 0.0001);
-eedGap = nentry("v:[2]Reed/[4]reedGap", 0.4, 0.01, 4, 0.0001);
-eedStiffness = nentry("v:[2]Reed/[5]reedStiffness", 0.08, 0, 4, 0.0001);
-eedCurvature = nentry("v:[2]Reed/[6]reedCurvature", 0.6, 0, 1, 0.0001);
-ontactStiffness = nentry("v:[2]Reed/[7]contactStiffness", 3, 0, 20, 0.0001);
-ontactDamping = nentry("v:[2]Reed/[8]contactDamping", 0.25, 0, 5, 0.0001);
-oupling = nentry("v:[2]Reed/[9]coupling", 0.045, 0, 1, 0.0001);
-lowGain = nentry("v:[2]Reed/[10]flowGain", 0.85, 0, 4, 0.0001);
-oiseLevel = nentry("v:[2]Reed/[11]noiseLevel", 0.012, 0, 0.6, 0.0001);
-ore = nentry("v:[3]Bore/[0]bore[unit:ms]", 6, 0, 80, 0.0001);
-engthRatio = nentry("v:[3]Bore/[1]lengthRatio", 1, 0.01, 6, 0.0001);
-oreDiameter = nentry("v:[3]Bore/[2]boreDiameter[unit:mm]", 16.2450876, 0.1, 1200, 0.0001);
-oreTaper = nentry("v:[3]Bore/[3]boreTaper", 5, 0.05, 20, 0.0001);
-eflection = nentry("v:[3]Bore/[4]reflection", 0.72, 0, 0.99, 0.0001);
-ossRatio = nentry("v:[3]Bore/[5]lossRatio", 6, 0.1, 24, 0.0001);
-utputLevel = nentry("v:[4]Voicing/[0]outputLevel", 0.114842866, 0, 4, 0.0001);
-irectMix = nentry("v:[4]Voicing/[1]directMix", 0.48, 0, 1, 0.0001);
-adiationCutoff = nentry("v:[4]Voicing/[2]radiationCutoff[unit:Hz]", 11500, 50, 24000, 0.0001);
-armonic2Gain = nentry("v:[4]Voicing/[3]harmonic2Gain[unit:dB]", 24.494, -48, 48, 0.0001);
-armonic3Gain = nentry("v:[4]Voicing/[4]harmonic3Gain[unit:dB]", 10.751, -48, 48, 0.0001);
-armonic4Gain = nentry("v:[4]Voicing/[5]harmonic4Gain[unit:dB]", 28.364, -48, 48, 0.0001);
-armonic5Gain = nentry("v:[4]Voicing/[6]harmonic5Gain[unit:dB]", 17.284, -48, 48, 0.0001);
-armonic6Gain = nentry("v:[4]Voicing/[7]harmonic6Gain[unit:dB]", 26.354, -48, 48, 0.0001);
-armonic7Gain = nentry("v:[4]Voicing/[8]harmonic7Gain[unit:dB]", 22.214, -48, 48, 0.0001);
-armonic8Gain = nentry("v:[4]Voicing/[9]harmonic8Gain[unit:dB]", 24.379, -48, 48, 0.0001);
-ormant_hz = nentry("v:[4]Voicing/[10]formant_hz[unit:Hz]", 0, 0, 8000, 0.0001);
-ormant_slope = nentry("v:[4]Voicing/[11]formant_slope", 0, 0, 1, 0.0001);
-ormant_gain_db = nentry("v:[4]Voicing/[12]formant_gain_db[unit:dB]", 0, -24, 24, 0.0001);
-ormant_q = nentry("v:[4]Voicing/[13]formant_q", 4, 0.5, 20, 0.0001);
-
-peUI(pipe, wind) = pipe(freq, seed, gate, wind) : (*(gain) : pan), (hbargraph("v:[0]Pipe/[6]alive", 0, 1)) : \(m, s, on).(attach(m, on), s) with {
-req = nentry("v:[0]Pipe/[0]freq[unit:Hz]", 261.6255653, 20, 21600, 0.0001);
-ain = nentry("v:[0]Pipe/[1]gain", 0.5, 0, 65536, 0.0001);
-ate = button("v:[0]Pipe/[2]gate") > 0;
-eed = nentry("v:[0]Pipe/[3]seed", 12345, -2147483648, 2147483647, 1);
-ngle = nentry("v:[0]Pipe/[4]pan[unit:rad]", 0, -0.7853981634, 0.7853981634, 0.0001);
-an(x) = x * cos(angle), x * (0 - sin(angle));
-
-
-============================== Pipes for a host =======================================
 One pipe with a control for every parameter, named as the fields of the banks
 (`banks/*.json`): the host sets them, then opens the gate.
 
@@ -873,12 +274,8 @@ po = library("pipeorgan.lib");
 reedPipe_ui_test = po.reedPipe_ui(1);
 ```
 
-## Internal: smoothing
+## Wind
 
-One-pole smoothing towards x over seconds, which starts on its target.
-ide(seconds, x) = go ~ _ with { go(y) = _ite(_first, x, y + (1 - exp(-1 / (seconds * ma.SR))) * (x - y)); };
-
-============================== Wind ===================================================
 What a windchest gives its pipes, relative to its nominal pressure.
 
 ---
@@ -965,52 +362,8 @@ po = library("pipeorgan.lib");
 windSupply_ui_test = po.windSupply_ui(3);
 ```
 
-## Internal: image sources
+## Church
 
-urchRate = 48000.0;                              // the tables of the churches are in samples at this rate
-mples(d) = int(max(0, d));
-p(d, x) = (1 - d + int(d)) * (x @ int(d)) + (d - int(d)) * (x @ (int(d) + 1));
-rt(l, k) = ba.take(k + 1, l);
-
-Image sources up to the second order. An axis is folded h times: (0) not at all, (1, 0) and (1, 1) once on either
-side, (2, 0) and (2, 1) twice.
-ld(0, m, x, size) = x;
-ld(1, 0, x, size) = 0 - x;
-ld(1, 1, x, size) = 2 * size - x;
-ld(2, 0, x, size) = x - 2 * size;
-ld(2, 1, x, size) = x + 2 * size;
-Bounces on the floor of a vertical fold.
-oors(0, m) = 0; _floors(1, 0) = 1; _floors(1, 1) = 0; _floors(2, m) = 1;
-
-Distance (m) and gain of the image (hx, mx, hy, my, hz, mz) of a source towards the microphone c.
-age(r, c, hx, mx, hy, my, hz, mz, x, y, z) = distance, (omni + dipole * cosine) * bounces / max(0.5, distance) with {
-(k) = _part(r.mic(c), k);
-mni = m(4); dipole = m(5); angle = m(3) * ma.PI / 180;
-x = _fold(hx, mx, _clamp(x, 0.05, r.width - 0.05), r.width) - m(0);
-y = _fold(hy, my, _clamp(y, 0.05, r.depth - 0.05), r.depth) - m(1);
-z = _fold(hz, mz, _clamp(z, 0.05, r.height - 0.05), r.height) - m(2);
-istance = sqrt(dx * dx + dy * dy + dz * dz);
-osine = (dx * cos(angle) + dy * sin(angle)) / max(1e-8, distance);
-ounces = r.walls ^ (hx + hy) * r.ground ^ _floors(hz, mz) * r.vault ^ (hz - _floors(hz, mz));
-
-llScattering = 0.5; _floorScattering = 0.85;
-
-The reflections of one end of a windchest heard by the microphone c, sorted by what their bounces scatter:
-one wall, one floor, two walls, a wall and the floor.
-flections(r, c, x, y, z, s) = one, ground, two, both with {
-mage(hx, mx, hy, my, hz, mz) = s : _tap(max(1, distance * _churchRate / _soundSpeed)) * gain
- with { l = _image(r, c, hx, mx, hy, my, hz, mz, x, y, z); distance = _part(l, 0); gain = _part(l, 1); };
-ne = sum(i, 2, image(1, i, 0, 0, 0, 0) + image(0, 0, 1, i, 0, 0)) + image(0, 0, 0, 0, 1, 1);
-round = image(0, 0, 0, 0, 1, 0);
-wo = sum(i, 2, image(2, i, 0, 0, 0, 0) + image(0, 0, 2, i, 0, 0) + sum(j, 2, image(1, i, 1, j, 0, 0))
-   + image(1, i, 0, 0, 1, 1) + image(0, 0, 1, i, 1, 1));
-oth = sum(i, 2, image(0, 0, 0, 0, 2, i) + image(1, i, 0, 0, 1, 0) + image(0, 0, 1, i, 1, 0));
-
-
-lpass(n, g) = (+ ~ (@(n - 1) : *(g))) <: @(n), *(0 - g) :> _;
-
-
-============================== Church =================================================
 A church is an environment `r` of its geometry, of its microphones, of the place of the
 windchests and of the tables of its late field: one of the ten files of `dsp/rooms`.
 
