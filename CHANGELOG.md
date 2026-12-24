@@ -18,6 +18,5 @@ To know before installing:
   `xattr -dr com.apple.quarantine "Faust VibeOrgan"` on the unpacked folder, then
   copy the plugins you use into the folders of `~/Library/Audio/Plug-Ins`:
   `Components`, `VST3`, `CLAP`.
-- Windows: the plugin is built and checked by GitHub, but nobody has played it
-  yet. Copy the VST3 into `C:\Program Files\Common Files\VST3` and the CLAP into
+- Windows: the plugin is built by GitHub, but nobody has played it yet. Copy the VST3 into `C:\Program Files\Common Files\VST3` and the CLAP into
   `C:\Program Files\Common Files\CLAP`.
