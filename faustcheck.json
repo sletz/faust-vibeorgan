@@ -1,0 +1,42 @@
+{
+  "includes": [
+    "dsp"
+  ],
+  "faustprobe": "rust",
+  "cases": [
+    {
+      "dsp": "dsp/wind.dsp"
+    },
+    {
+      "dsp": "dsp/flue.dsp"
+    },
+    {
+      "dsp": "dsp/reed.dsp"
+    }
+  ],
+  "options": {
+    "extremes": {
+      "faust": "faust-rs"
+    },
+    "jumps": {
+      "faust": "faust-rs"
+    },
+    "reinit": {
+      "faust": "faust-rs"
+    },
+    "long": {
+      "faust": "faust-rs"
+    },
+    "sr": {
+      "faust": "faust-rs"
+    },
+    "precision": {
+      "faust": "faust-rs"
+    }
+  },
+  "baselines": {
+    "precision": "tests/precision-baseline.json",
+    "sr": "tests/sr-baseline.json",
+    "jumps": "tests/jumps-baseline.json"
+  }
+}

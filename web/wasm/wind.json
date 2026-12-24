@@ -1,0 +1,900 @@
+{
+	"name": "wind",
+	"filename": "wind.dsp",
+	"version": "0.10.0",
+	"compile_options": "-lang wasm -double",
+	"library_list": ["dsp/pipeorgan.lib","/usr/local/share/faust/maths.lib","/usr/local/share/faust/platform.lib"],
+	"include_pathnames": ["dsp","/usr/local/share/faust","/usr/share/faust"],
+	"size": 1528,
+	"inputs": 0,
+	"outputs": 5,
+	"sr_index": 0,
+	"meta": [ 
+		{ "author": "Grame, after VibeOrgan by Pemace Electro" },
+		{ "compile_options": "-lang wasm -double" },
+		{ "filename": "wind.dsp" },
+		{ "license": "GPL-3.0-only" },
+		{ "maths.lib/author": "GRAME" },
+		{ "maths.lib/copyright": "GRAME" },
+		{ "maths.lib/license": "LicenseRef-LGPL-2.1-or-later-with-Faust-exception" },
+		{ "maths.lib/name": "Faust Math Library" },
+		{ "maths.lib/version": "2.9.6" },
+		{ "name": "wind" },
+		{ "pipeorgan.lib/author": "Grame, after VibeOrgan by Pemace Electro" },
+		{ "pipeorgan.lib/copyright": "Copyright (C) 2026 Pemace Electro (VibeOrgan), Grame (Faust port)" },
+		{ "pipeorgan.lib/license": "GPL-3.0-only" },
+		{ "pipeorgan.lib/name": "Pipe organ library" },
+		{ "pipeorgan.lib/tremulant:author": "Grame, after VibeOrgan by Pemace Electro" },
+		{ "pipeorgan.lib/tremulant:license": "GPL-3.0-only" },
+		{ "pipeorgan.lib/version": "0.5.0" },
+		{ "pipeorgan.lib/windSupply:author": "Grame, after VibeOrgan by Pemace Electro" },
+		{ "pipeorgan.lib/windSupply:license": "GPL-3.0-only" },
+		{ "pipeorgan.lib/windSupply_ui:author": "Grame, after VibeOrgan by Pemace Electro" },
+		{ "pipeorgan.lib/windSupply_ui:license": "GPL-3.0-only" },
+		{ "platform.lib/name": "Generic Platform Library" },
+		{ "platform.lib/version": "1.3.2" }
+	],
+	"ui": [ 
+		{
+			"type": "hgroup",
+			"label": "Wind",
+			"items": [ 
+				{
+					"type": "vgroup",
+					"label": "Division 0",
+					"meta": [
+						{ "0": "" }
+					],
+					"items": [ 
+						{
+							"type": "nentry",
+							"label": "bellows",
+							"varname": "fEntry2",
+							"shortname": "Division_0_bellows",
+							"address": "/Wind/Division_0/bellows",
+							"index": 168,
+							"init": 1,
+							"min": 0,
+							"max": 1,
+							"step": 1
+						},
+						{
+							"type": "nentry",
+							"label": "capacity_cm2",
+							"varname": "fEntry8",
+							"shortname": "Division_0_capacity_cm2",
+							"address": "/Wind/Division_0/capacity_cm2",
+							"index": 32,
+							"init": 40,
+							"min": 1,
+							"max": 2000,
+							"step": 0.1
+						},
+						{
+							"type": "nentry",
+							"label": "chest_volume_l",
+							"varname": "fEntry11",
+							"shortname": "Division_0_chest_volume_l",
+							"address": "/Wind/Division_0/chest_volume_l",
+							"index": 480,
+							"init": 1000,
+							"min": 1,
+							"max": 100000,
+							"step": 1
+						},
+						{
+							"type": "nentry",
+							"label": "damping",
+							"varname": "fEntry4",
+							"shortname": "Division_0_damping",
+							"address": "/Wind/Division_0/damping",
+							"index": 312,
+							"init": 0.2,
+							"min": 0,
+							"max": 10,
+							"step": 0.001
+						},
+						{
+							"type": "hslider",
+							"label": "depth",
+							"varname": "fHslider0",
+							"shortname": "Division_0_depth",
+							"address": "/Wind/Division_0/depth",
+							"index": 8,
+							"init": 0,
+							"min": 0,
+							"max": 1,
+							"step": 0.001
+						},
+						{
+							"type": "nentry",
+							"label": "droop",
+							"varname": "fEntry3",
+							"shortname": "Division_0_droop",
+							"address": "/Wind/Division_0/droop",
+							"index": 240,
+							"init": 0.04,
+							"min": 0,
+							"max": 0.5,
+							"step": 0.0001
+						},
+						{
+							"type": "nentry",
+							"label": "load",
+							"varname": "fEntry12",
+							"shortname": "Division_0_load",
+							"address": "/Wind/Division_0/load",
+							"index": 24,
+							"meta": [
+								{ "unit": "cm2" }
+							],
+							"init": 0,
+							"min": 0,
+							"max": 100000,
+							"step": 0.0001
+						},
+						{
+							"type": "nentry",
+							"label": "nominal_pa",
+							"varname": "fEntry7",
+							"shortname": "Division_0_nominal_pa",
+							"address": "/Wind/Division_0/nominal_pa",
+							"index": 328,
+							"init": 750,
+							"min": 100,
+							"max": 5000,
+							"step": 1
+						},
+						{
+							"type": "nentry",
+							"label": "plate_area_m2",
+							"varname": "fEntry5",
+							"shortname": "Division_0_plate_area_m2",
+							"address": "/Wind/Division_0/plate_area_m2",
+							"index": 232,
+							"init": 2.5,
+							"min": 0.01,
+							"max": 100,
+							"step": 0.001
+						},
+						{
+							"type": "hslider",
+							"label": "rate",
+							"varname": "fHslider1",
+							"shortname": "Division_0_rate",
+							"address": "/Wind/Division_0/rate",
+							"index": 16,
+							"meta": [
+								{ "unit": "Hz" }
+							],
+							"init": 5,
+							"min": 1,
+							"max": 10,
+							"step": 0.01
+						},
+						{
+							"type": "nentry",
+							"label": "trunk_diameter_cm",
+							"varname": "fEntry9",
+							"shortname": "Division_0_trunk_diameter_cm",
+							"address": "/Wind/Division_0/trunk_diameter_cm",
+							"index": 464,
+							"init": 40,
+							"min": 1,
+							"max": 300,
+							"step": 0.01
+						},
+						{
+							"type": "nentry",
+							"label": "trunk_length_m",
+							"varname": "fEntry10",
+							"shortname": "Division_0_trunk_length_m",
+							"address": "/Wind/Division_0/trunk_length_m",
+							"index": 472,
+							"init": 1.5,
+							"min": 0.01,
+							"max": 50,
+							"step": 0.001
+						},
+						{
+							"type": "nentry",
+							"label": "volume_l",
+							"varname": "fEntry6",
+							"shortname": "Division_0_volume_l",
+							"address": "/Wind/Division_0/volume_l",
+							"index": 320,
+							"init": 3000,
+							"min": 10,
+							"max": 100000,
+							"step": 1
+						}
+					]
+				},
+				{
+					"type": "vgroup",
+					"label": "Division 1",
+					"meta": [
+						{ "1": "" }
+					],
+					"items": [ 
+						{
+							"type": "nentry",
+							"label": "bellows",
+							"varname": "fEntry15",
+							"shortname": "Division_1_bellows",
+							"address": "/Wind/Division_1/bellows",
+							"index": 184,
+							"init": 1,
+							"min": 0,
+							"max": 1,
+							"step": 1
+						},
+						{
+							"type": "nentry",
+							"label": "capacity_cm2",
+							"varname": "fEntry21",
+							"shortname": "Division_1_capacity_cm2",
+							"address": "/Wind/Division_1/capacity_cm2",
+							"index": 64,
+							"init": 40,
+							"min": 1,
+							"max": 2000,
+							"step": 0.1
+						},
+						{
+							"type": "nentry",
+							"label": "chest_volume_l",
+							"varname": "fEntry24",
+							"shortname": "Division_1_chest_volume_l",
+							"address": "/Wind/Division_1/chest_volume_l",
+							"index": 512,
+							"init": 1000,
+							"min": 1,
+							"max": 100000,
+							"step": 1
+						},
+						{
+							"type": "nentry",
+							"label": "damping",
+							"varname": "fEntry17",
+							"shortname": "Division_1_damping",
+							"address": "/Wind/Division_1/damping",
+							"index": 344,
+							"init": 0.2,
+							"min": 0,
+							"max": 10,
+							"step": 0.001
+						},
+						{
+							"type": "hslider",
+							"label": "depth",
+							"varname": "fHslider13",
+							"shortname": "Division_1_depth",
+							"address": "/Wind/Division_1/depth",
+							"index": 40,
+							"init": 0,
+							"min": 0,
+							"max": 1,
+							"step": 0.001
+						},
+						{
+							"type": "nentry",
+							"label": "droop",
+							"varname": "fEntry16",
+							"shortname": "Division_1_droop",
+							"address": "/Wind/Division_1/droop",
+							"index": 256,
+							"init": 0.04,
+							"min": 0,
+							"max": 0.5,
+							"step": 0.0001
+						},
+						{
+							"type": "nentry",
+							"label": "load",
+							"varname": "fEntry25",
+							"shortname": "Division_1_load",
+							"address": "/Wind/Division_1/load",
+							"index": 56,
+							"meta": [
+								{ "unit": "cm2" }
+							],
+							"init": 0,
+							"min": 0,
+							"max": 100000,
+							"step": 0.0001
+						},
+						{
+							"type": "nentry",
+							"label": "nominal_pa",
+							"varname": "fEntry20",
+							"shortname": "Division_1_nominal_pa",
+							"address": "/Wind/Division_1/nominal_pa",
+							"index": 360,
+							"init": 750,
+							"min": 100,
+							"max": 5000,
+							"step": 1
+						},
+						{
+							"type": "nentry",
+							"label": "plate_area_m2",
+							"varname": "fEntry18",
+							"shortname": "Division_1_plate_area_m2",
+							"address": "/Wind/Division_1/plate_area_m2",
+							"index": 248,
+							"init": 2.5,
+							"min": 0.01,
+							"max": 100,
+							"step": 0.001
+						},
+						{
+							"type": "hslider",
+							"label": "rate",
+							"varname": "fHslider14",
+							"shortname": "Division_1_rate",
+							"address": "/Wind/Division_1/rate",
+							"index": 48,
+							"meta": [
+								{ "unit": "Hz" }
+							],
+							"init": 5,
+							"min": 1,
+							"max": 10,
+							"step": 0.01
+						},
+						{
+							"type": "nentry",
+							"label": "trunk_diameter_cm",
+							"varname": "fEntry22",
+							"shortname": "Division_1_trunk_diameter_cm",
+							"address": "/Wind/Division_1/trunk_diameter_cm",
+							"index": 496,
+							"init": 40,
+							"min": 1,
+							"max": 300,
+							"step": 0.01
+						},
+						{
+							"type": "nentry",
+							"label": "trunk_length_m",
+							"varname": "fEntry23",
+							"shortname": "Division_1_trunk_length_m",
+							"address": "/Wind/Division_1/trunk_length_m",
+							"index": 504,
+							"init": 1.5,
+							"min": 0.01,
+							"max": 50,
+							"step": 0.001
+						},
+						{
+							"type": "nentry",
+							"label": "volume_l",
+							"varname": "fEntry19",
+							"shortname": "Division_1_volume_l",
+							"address": "/Wind/Division_1/volume_l",
+							"index": 352,
+							"init": 3000,
+							"min": 10,
+							"max": 100000,
+							"step": 1
+						}
+					]
+				},
+				{
+					"type": "vgroup",
+					"label": "Division 2",
+					"meta": [
+						{ "2": "" }
+					],
+					"items": [ 
+						{
+							"type": "nentry",
+							"label": "bellows",
+							"varname": "fEntry28",
+							"shortname": "Division_2_bellows",
+							"address": "/Wind/Division_2/bellows",
+							"index": 192,
+							"init": 1,
+							"min": 0,
+							"max": 1,
+							"step": 1
+						},
+						{
+							"type": "nentry",
+							"label": "capacity_cm2",
+							"varname": "fEntry34",
+							"shortname": "Division_2_capacity_cm2",
+							"address": "/Wind/Division_2/capacity_cm2",
+							"index": 96,
+							"init": 40,
+							"min": 1,
+							"max": 2000,
+							"step": 0.1
+						},
+						{
+							"type": "nentry",
+							"label": "chest_volume_l",
+							"varname": "fEntry37",
+							"shortname": "Division_2_chest_volume_l",
+							"address": "/Wind/Division_2/chest_volume_l",
+							"index": 536,
+							"init": 1000,
+							"min": 1,
+							"max": 100000,
+							"step": 1
+						},
+						{
+							"type": "nentry",
+							"label": "damping",
+							"varname": "fEntry30",
+							"shortname": "Division_2_damping",
+							"address": "/Wind/Division_2/damping",
+							"index": 368,
+							"init": 0.2,
+							"min": 0,
+							"max": 10,
+							"step": 0.001
+						},
+						{
+							"type": "hslider",
+							"label": "depth",
+							"varname": "fHslider26",
+							"shortname": "Division_2_depth",
+							"address": "/Wind/Division_2/depth",
+							"index": 72,
+							"init": 0,
+							"min": 0,
+							"max": 1,
+							"step": 0.001
+						},
+						{
+							"type": "nentry",
+							"label": "droop",
+							"varname": "fEntry29",
+							"shortname": "Division_2_droop",
+							"address": "/Wind/Division_2/droop",
+							"index": 272,
+							"init": 0.04,
+							"min": 0,
+							"max": 0.5,
+							"step": 0.0001
+						},
+						{
+							"type": "nentry",
+							"label": "load",
+							"varname": "fEntry38",
+							"shortname": "Division_2_load",
+							"address": "/Wind/Division_2/load",
+							"index": 88,
+							"meta": [
+								{ "unit": "cm2" }
+							],
+							"init": 0,
+							"min": 0,
+							"max": 100000,
+							"step": 0.0001
+						},
+						{
+							"type": "nentry",
+							"label": "nominal_pa",
+							"varname": "fEntry33",
+							"shortname": "Division_2_nominal_pa",
+							"address": "/Wind/Division_2/nominal_pa",
+							"index": 384,
+							"init": 750,
+							"min": 100,
+							"max": 5000,
+							"step": 1
+						},
+						{
+							"type": "nentry",
+							"label": "plate_area_m2",
+							"varname": "fEntry31",
+							"shortname": "Division_2_plate_area_m2",
+							"address": "/Wind/Division_2/plate_area_m2",
+							"index": 264,
+							"init": 2.5,
+							"min": 0.01,
+							"max": 100,
+							"step": 0.001
+						},
+						{
+							"type": "hslider",
+							"label": "rate",
+							"varname": "fHslider27",
+							"shortname": "Division_2_rate",
+							"address": "/Wind/Division_2/rate",
+							"index": 80,
+							"meta": [
+								{ "unit": "Hz" }
+							],
+							"init": 5,
+							"min": 1,
+							"max": 10,
+							"step": 0.01
+						},
+						{
+							"type": "nentry",
+							"label": "trunk_diameter_cm",
+							"varname": "fEntry35",
+							"shortname": "Division_2_trunk_diameter_cm",
+							"address": "/Wind/Division_2/trunk_diameter_cm",
+							"index": 520,
+							"init": 40,
+							"min": 1,
+							"max": 300,
+							"step": 0.01
+						},
+						{
+							"type": "nentry",
+							"label": "trunk_length_m",
+							"varname": "fEntry36",
+							"shortname": "Division_2_trunk_length_m",
+							"address": "/Wind/Division_2/trunk_length_m",
+							"index": 528,
+							"init": 1.5,
+							"min": 0.01,
+							"max": 50,
+							"step": 0.001
+						},
+						{
+							"type": "nentry",
+							"label": "volume_l",
+							"varname": "fEntry32",
+							"shortname": "Division_2_volume_l",
+							"address": "/Wind/Division_2/volume_l",
+							"index": 376,
+							"init": 3000,
+							"min": 10,
+							"max": 100000,
+							"step": 1
+						}
+					]
+				},
+				{
+					"type": "vgroup",
+					"label": "Division 3",
+					"meta": [
+						{ "3": "" }
+					],
+					"items": [ 
+						{
+							"type": "nentry",
+							"label": "bellows",
+							"varname": "fEntry41",
+							"shortname": "Division_3_bellows",
+							"address": "/Wind/Division_3/bellows",
+							"index": 200,
+							"init": 1,
+							"min": 0,
+							"max": 1,
+							"step": 1
+						},
+						{
+							"type": "nentry",
+							"label": "capacity_cm2",
+							"varname": "fEntry47",
+							"shortname": "Division_3_capacity_cm2",
+							"address": "/Wind/Division_3/capacity_cm2",
+							"index": 128,
+							"init": 40,
+							"min": 1,
+							"max": 2000,
+							"step": 0.1
+						},
+						{
+							"type": "nentry",
+							"label": "chest_volume_l",
+							"varname": "fEntry50",
+							"shortname": "Division_3_chest_volume_l",
+							"address": "/Wind/Division_3/chest_volume_l",
+							"index": 560,
+							"init": 1000,
+							"min": 1,
+							"max": 100000,
+							"step": 1
+						},
+						{
+							"type": "nentry",
+							"label": "damping",
+							"varname": "fEntry43",
+							"shortname": "Division_3_damping",
+							"address": "/Wind/Division_3/damping",
+							"index": 392,
+							"init": 0.2,
+							"min": 0,
+							"max": 10,
+							"step": 0.001
+						},
+						{
+							"type": "hslider",
+							"label": "depth",
+							"varname": "fHslider39",
+							"shortname": "Division_3_depth",
+							"address": "/Wind/Division_3/depth",
+							"index": 104,
+							"init": 0,
+							"min": 0,
+							"max": 1,
+							"step": 0.001
+						},
+						{
+							"type": "nentry",
+							"label": "droop",
+							"varname": "fEntry42",
+							"shortname": "Division_3_droop",
+							"address": "/Wind/Division_3/droop",
+							"index": 288,
+							"init": 0.04,
+							"min": 0,
+							"max": 0.5,
+							"step": 0.0001
+						},
+						{
+							"type": "nentry",
+							"label": "load",
+							"varname": "fEntry51",
+							"shortname": "Division_3_load",
+							"address": "/Wind/Division_3/load",
+							"index": 120,
+							"meta": [
+								{ "unit": "cm2" }
+							],
+							"init": 0,
+							"min": 0,
+							"max": 100000,
+							"step": 0.0001
+						},
+						{
+							"type": "nentry",
+							"label": "nominal_pa",
+							"varname": "fEntry46",
+							"shortname": "Division_3_nominal_pa",
+							"address": "/Wind/Division_3/nominal_pa",
+							"index": 408,
+							"init": 750,
+							"min": 100,
+							"max": 5000,
+							"step": 1
+						},
+						{
+							"type": "nentry",
+							"label": "plate_area_m2",
+							"varname": "fEntry44",
+							"shortname": "Division_3_plate_area_m2",
+							"address": "/Wind/Division_3/plate_area_m2",
+							"index": 280,
+							"init": 2.5,
+							"min": 0.01,
+							"max": 100,
+							"step": 0.001
+						},
+						{
+							"type": "hslider",
+							"label": "rate",
+							"varname": "fHslider40",
+							"shortname": "Division_3_rate",
+							"address": "/Wind/Division_3/rate",
+							"index": 112,
+							"meta": [
+								{ "unit": "Hz" }
+							],
+							"init": 5,
+							"min": 1,
+							"max": 10,
+							"step": 0.01
+						},
+						{
+							"type": "nentry",
+							"label": "trunk_diameter_cm",
+							"varname": "fEntry48",
+							"shortname": "Division_3_trunk_diameter_cm",
+							"address": "/Wind/Division_3/trunk_diameter_cm",
+							"index": 544,
+							"init": 40,
+							"min": 1,
+							"max": 300,
+							"step": 0.01
+						},
+						{
+							"type": "nentry",
+							"label": "trunk_length_m",
+							"varname": "fEntry49",
+							"shortname": "Division_3_trunk_length_m",
+							"address": "/Wind/Division_3/trunk_length_m",
+							"index": 552,
+							"init": 1.5,
+							"min": 0.01,
+							"max": 50,
+							"step": 0.001
+						},
+						{
+							"type": "nentry",
+							"label": "volume_l",
+							"varname": "fEntry45",
+							"shortname": "Division_3_volume_l",
+							"address": "/Wind/Division_3/volume_l",
+							"index": 400,
+							"init": 3000,
+							"min": 10,
+							"max": 100000,
+							"step": 1
+						}
+					]
+				},
+				{
+					"type": "vgroup",
+					"label": "Division 4",
+					"meta": [
+						{ "4": "" }
+					],
+					"items": [ 
+						{
+							"type": "nentry",
+							"label": "bellows",
+							"varname": "fEntry54",
+							"shortname": "Division_4_bellows",
+							"address": "/Wind/Division_4/bellows",
+							"index": 208,
+							"init": 1,
+							"min": 0,
+							"max": 1,
+							"step": 1
+						},
+						{
+							"type": "nentry",
+							"label": "capacity_cm2",
+							"varname": "fEntry60",
+							"shortname": "Division_4_capacity_cm2",
+							"address": "/Wind/Division_4/capacity_cm2",
+							"index": 160,
+							"init": 40,
+							"min": 1,
+							"max": 2000,
+							"step": 0.1
+						},
+						{
+							"type": "nentry",
+							"label": "chest_volume_l",
+							"varname": "fEntry63",
+							"shortname": "Division_4_chest_volume_l",
+							"address": "/Wind/Division_4/chest_volume_l",
+							"index": 584,
+							"init": 1000,
+							"min": 1,
+							"max": 100000,
+							"step": 1
+						},
+						{
+							"type": "nentry",
+							"label": "damping",
+							"varname": "fEntry56",
+							"shortname": "Division_4_damping",
+							"address": "/Wind/Division_4/damping",
+							"index": 416,
+							"init": 0.2,
+							"min": 0,
+							"max": 10,
+							"step": 0.001
+						},
+						{
+							"type": "hslider",
+							"label": "depth",
+							"varname": "fHslider52",
+							"shortname": "Division_4_depth",
+							"address": "/Wind/Division_4/depth",
+							"index": 136,
+							"init": 0,
+							"min": 0,
+							"max": 1,
+							"step": 0.001
+						},
+						{
+							"type": "nentry",
+							"label": "droop",
+							"varname": "fEntry55",
+							"shortname": "Division_4_droop",
+							"address": "/Wind/Division_4/droop",
+							"index": 304,
+							"init": 0.04,
+							"min": 0,
+							"max": 0.5,
+							"step": 0.0001
+						},
+						{
+							"type": "nentry",
+							"label": "load",
+							"varname": "fEntry64",
+							"shortname": "Division_4_load",
+							"address": "/Wind/Division_4/load",
+							"index": 152,
+							"meta": [
+								{ "unit": "cm2" }
+							],
+							"init": 0,
+							"min": 0,
+							"max": 100000,
+							"step": 0.0001
+						},
+						{
+							"type": "nentry",
+							"label": "nominal_pa",
+							"varname": "fEntry59",
+							"shortname": "Division_4_nominal_pa",
+							"address": "/Wind/Division_4/nominal_pa",
+							"index": 432,
+							"init": 750,
+							"min": 100,
+							"max": 5000,
+							"step": 1
+						},
+						{
+							"type": "nentry",
+							"label": "plate_area_m2",
+							"varname": "fEntry57",
+							"shortname": "Division_4_plate_area_m2",
+							"address": "/Wind/Division_4/plate_area_m2",
+							"index": 296,
+							"init": 2.5,
+							"min": 0.01,
+							"max": 100,
+							"step": 0.001
+						},
+						{
+							"type": "hslider",
+							"label": "rate",
+							"varname": "fHslider53",
+							"shortname": "Division_4_rate",
+							"address": "/Wind/Division_4/rate",
+							"index": 144,
+							"meta": [
+								{ "unit": "Hz" }
+							],
+							"init": 5,
+							"min": 1,
+							"max": 10,
+							"step": 0.01
+						},
+						{
+							"type": "nentry",
+							"label": "trunk_diameter_cm",
+							"varname": "fEntry61",
+							"shortname": "Division_4_trunk_diameter_cm",
+							"address": "/Wind/Division_4/trunk_diameter_cm",
+							"index": 568,
+							"init": 40,
+							"min": 1,
+							"max": 300,
+							"step": 0.01
+						},
+						{
+							"type": "nentry",
+							"label": "trunk_length_m",
+							"varname": "fEntry62",
+							"shortname": "Division_4_trunk_length_m",
+							"address": "/Wind/Division_4/trunk_length_m",
+							"index": 576,
+							"init": 1.5,
+							"min": 0.01,
+							"max": 50,
+							"step": 0.001
+						},
+						{
+							"type": "nentry",
+							"label": "volume_l",
+							"varname": "fEntry58",
+							"shortname": "Division_4_volume_l",
+							"address": "/Wind/Division_4/volume_l",
+							"index": 424,
+							"init": 3000,
+							"min": 10,
+							"max": 100000,
+							"step": 1
+						}
+					]
+				}
+			]
+		}
+	]
+}

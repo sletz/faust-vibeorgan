@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2a1c14">
+<meta name="description" content="Ten physically modelled pipe organs in their churches, played in the browser: the Faust port of VibeOrgan.">
+<title>Faust VibeOrgan</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%232a1c14'/%3E%3Cpath d='M9 32V16M16 32V10M24 32V7M31 32V13' stroke='%23cfa75e' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Faust VibeOrgan</h1>
+  <select id="organ" aria-label="Instrument"></select>
+  <button id="audio" class="lit">Start audio</button>
+  <span id="status" role="status">Audio is off</span>
+</header>
+<nav aria-label="Registration">
+  <button data-registration="default">Default</button>
+  <button data-registration="principals">8' + 4'</button>
+  <button data-registration="tutti">Tutti</button>
+  <button data-registration="cancel">Cancel</button>
+  <button id="demo" title="J. S. Bach, Toccata in D minor BWV 565, the opening, on the stops drawn">Demo</button>
+  <button id="panic" title="All keys up (Escape)">Panic</button>
+  <button id="midi" title="MIDI channel 1 plays the first division, channel 2 the second...">MIDI</button>
+</nav>
+<main>
+  <section id="divisions" aria-label="Stops"></section>
+  <section id="couplers" aria-label="Couplers"></section>
+  <section id="keyboards" aria-label="Keyboards"></section>
+  <section id="knobs" aria-label="Settings"></section>
+</main>
+<footer>
+  <p>Computer keyboard: white keys <kbd>A S D F G H J K L</kbd>, black keys <kbd>W E T Y U O P</kbd> (by position), octave <kbd>1</kbd> <kbd>2</kbd>, on the manual marked by a dot: click a name to choose it.</p>
+  <p>Every pipe is computed: no sample is played. The DSP is <a href="https://faust.grame.fr">Faust</a> compiled to WebAssembly by faust-rs, a port of <a href="https://github.com/pemaceelectro-cmd/vibeorgan">VibeOrgan</a> by Pemace Electro (GPL-3.0). <a href="https://github.com/sletz/faust-vibeorgan">Source, library and plugin</a>.</p>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

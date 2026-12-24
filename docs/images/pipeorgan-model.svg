@@ -1,0 +1,199 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1070" font-family="Helvetica, Arial, sans-serif" role="img" aria-labelledby="title desc">
+  <title id="title">The structure of the physical model of pipeorgan.lib</title>
+  <desc id="desc">Each division has its wind: a bellows, a trunk and a chest, shaken by a tremulant. The wind blows the pipes. In a flue pipe, the foot fills, a jet crosses the mouth, splits at the lip and drives the bore, whose flow at the mouth bends the jet. In a reed pipe, the tongue opens and closes the shallot, and its resonator acts back on it. Both go through a low-pass, the radiation of their bore and their voicing. The church adds the direct sound, the early reflections and the late field.</desc>
+  <style>
+    text { fill: #24292f; font-size: 13px }
+    .bt { font-size: 16px; font-weight: bold }
+    .t { font-size: 14.5px; font-weight: bold }
+    .rate { fill: #57606a; font-style: italic }
+    .l { fill: #57606a; font-size: 12px }
+    .k, .f { font-family: Menlo, Consolas, monospace; font-size: 11.5px }
+    .k { fill: #b0440a; font-weight: bold }
+    .f { fill: #57606a }
+    .b1 { fill: #fdf0e2 } .b2 { fill: #e6eff9 } .b3 { fill: #e9f4e6 } .b4 { fill: #f0ebf7 } .b5 { fill: #f3f1ea }
+    .box { fill: #ffffff; stroke: #6e7781; stroke-width: 1.2 }
+    .key { stroke: #24292f; stroke-width: 2.2 }
+    .s { fill: none; stroke: #24292f; stroke-width: 1.8 }
+    .c { fill: none; stroke: #b0440a; stroke-width: 1.6; stroke-dasharray: 5 4 }
+  </style>
+  <defs>
+    <marker id="s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#24292f"/></marker>
+    <marker id="c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#b0440a"/></marker>
+  </defs>
+  <rect width="1000" height="1070" fill="#ffffff"/>
+  <rect x="10" y="10" width="980" height="150" rx="10" class="b1"/>
+  <rect x="10" y="196" width="980" height="240" rx="10" class="b2"/>
+  <rect x="10" y="452" width="980" height="184" rx="10" class="b3"/>
+  <rect x="10" y="666" width="980" height="150" rx="10" class="b4"/>
+  <rect x="10" y="850" width="980" height="178" rx="10" class="b5"/>
+  <text x="34" y="34" class="bt" text-anchor="start">Wind of a division</text>
+  <text x="974" y="34" class="rate" text-anchor="end">audio rate · windSupply, tremulant</text>
+  <rect x="34" y="46" width="222" height="100" rx="7" class="box"/>
+  <text x="145.0" y="75.5" class="t" text-anchor="middle">Bellows</text>
+  <text x="145.0" y="93.5" class="d" text-anchor="middle">a loaded plate, a curtain valve</text>
+  <text x="145.0" y="110.5" class="k" text-anchor="middle">pa, capacity, droop</text>
+  <text x="145.0" y="127.5" class="k" text-anchor="middle">volume, plate, damping</text>
+  <rect x="300" y="46" width="170" height="100" rx="7" class="box"/>
+  <text x="385.0" y="75.5" class="t" text-anchor="middle">Trunk</text>
+  <text x="385.0" y="93.5" class="d" text-anchor="middle">the inertia of the air</text>
+  <text x="385.0" y="110.5" class="k" text-anchor="middle">trunkLength</text>
+  <text x="385.0" y="127.5" class="k" text-anchor="middle">trunkDiameter</text>
+  <rect x="514" y="46" width="180" height="100" rx="7" class="box"/>
+  <text x="604.0" y="75.5" class="t" text-anchor="middle">Chest</text>
+  <text x="604.0" y="93.5" class="d" text-anchor="middle">empties by the pallets</text>
+  <text x="604.0" y="110.5" class="k" text-anchor="middle">chestVolume</text>
+  <text x="604.0" y="127.5" class="k" text-anchor="middle">load</text>
+  <rect x="806" y="46" width="168" height="100" rx="7" class="box"/>
+  <text x="890.0" y="84.0" class="t" text-anchor="middle">Tremulant</text>
+  <text x="890.0" y="102.0" class="d" text-anchor="middle">uneven beats</text>
+  <text x="890.0" y="119.0" class="k" text-anchor="middle">rate, depth</text>
+  <path d="M256 96 L300 96" class="c" marker-end="url(#c)"/>
+  <path d="M470 96 L514 96" class="c" marker-end="url(#c)"/>
+  <path d="M694 96 L739 96" class="c" marker-end="url(#c)"/>
+  <path d="M806 96 L761 96" class="c" marker-end="url(#c)"/>
+  <circle cx="750" cy="96" r="10" class="box"/>
+  <text x="750" y="101" class="t" text-anchor="middle">×</text>
+  <path d="M750 106 L750 180 L18 180 L18 544 L34 544" class="c" marker-end="url(#c)"/>
+  <path d="M114 180 L114 240" class="c" marker-end="url(#c)"/>
+  <circle cx="114" cy="180" r="3.2" fill="#b0440a"/>
+  <text x="430" y="174" class="l" text-anchor="middle">wind: the pressure under the pipes, 1 when nominal</text>
+  <text x="34" y="220" class="bt" text-anchor="start">Flue pipe</text>
+  <text x="974" y="220" class="rate" text-anchor="end">4 to 16 steps per sample (flueOversampling) · fluePipe</text>
+  <rect x="34" y="240" width="160" height="108" rx="7" class="box"/>
+  <text x="114.0" y="265.0" class="t" text-anchor="middle">Foot</text>
+  <text x="114.0" y="283.0" class="d" text-anchor="middle">fills, then sets</text>
+  <text x="114.0" y="300.0" class="d" text-anchor="middle">the speed of the jet</text>
+  <text x="114.0" y="317.0" class="k" text-anchor="middle">pressure</text>
+  <text x="114.0" y="334.0" class="k" text-anchor="middle">foot_pressure_rise</text>
+  <rect x="234" y="240" width="166" height="108" rx="7" class="box key"/>
+  <text x="317.0" y="265.0" class="t" text-anchor="middle">Jet</text>
+  <text x="317.0" y="283.0" class="d" text-anchor="middle">crosses the mouth</text>
+  <text x="317.0" y="300.0" class="d" text-anchor="middle">in a time of its own</text>
+  <text x="317.0" y="317.0" class="k" text-anchor="middle">jetRatio, jet_height</text>
+  <text x="317.0" y="334.0" class="k" text-anchor="middle">cut_up, jet_growth</text>
+  <rect x="440" y="240" width="166" height="108" rx="7" class="box key"/>
+  <text x="523.0" y="265.0" class="t" text-anchor="middle">Lip</text>
+  <text x="523.0" y="283.0" class="d" text-anchor="middle">the jet splits: fastTanh</text>
+  <text x="523.0" y="300.0" class="d" text-anchor="middle">chiff and turbulence</text>
+  <text x="523.0" y="317.0" class="k" text-anchor="middle">labium_offset</text>
+  <text x="523.0" y="334.0" class="k" text-anchor="middle">noiseAttack</text>
+  <rect x="646" y="240" width="140" height="108" rx="7" class="box"/>
+  <text x="716.0" y="265.0" class="t" text-anchor="middle">Mouth</text>
+  <text x="716.0" y="283.0" class="d" text-anchor="middle">mass of air,</text>
+  <text x="716.0" y="300.0" class="d" text-anchor="middle">losses, radiation</text>
+  <text x="716.0" y="317.0" class="k" text-anchor="middle">mouth_width</text>
+  <text x="716.0" y="334.0" class="k" text-anchor="middle">mouth_loss</text>
+  <rect x="836" y="240" width="138" height="108" rx="7" class="box"/>
+  <text x="905.0" y="265.0" class="t" text-anchor="middle">Bore</text>
+  <text x="905.0" y="283.0" class="d" text-anchor="middle">delay, wall losses</text>
+  <text x="905.0" y="300.0" class="k" text-anchor="middle">closed, node_hole</text>
+  <text x="905.0" y="317.0" class="k" text-anchor="middle">boreDiameter</text>
+  <text x="905.0" y="334.0" class="k" text-anchor="middle">boreTaper</text>
+  <path d="M194 294 L234 294" class="c" marker-end="url(#c)"/>
+  <path d="M400 294 L440 294" class="s" marker-end="url(#s)"/>
+  <path d="M606 294 L646 294" class="s" marker-end="url(#s)"/>
+  <path d="M786 274 L836 274" class="s" marker-end="url(#s)"/>
+  <path d="M836 314 L786 314" class="s" marker-end="url(#s)"/>
+  <path d="M690 348 L690 384 L317 384 L317 348" class="s" marker-end="url(#s)"/>
+  <text x="503" y="402" class="l" text-anchor="middle">the flow in the mouth bends the jet as it leaves the flue</text>
+  <path d="M740 348 L740 412 L982 412 L982 652 L184 652 L184 702" class="s" marker-end="url(#s)"/>
+  <text x="820" y="405" class="l" text-anchor="middle">sound</text>
+  <text x="34" y="476" class="bt" text-anchor="start">Reed pipe</text>
+  <text x="974" y="476" class="rate" text-anchor="end">4 steps per sample · reedPipe</text>
+  <rect x="34" y="490" width="160" height="108" rx="7" class="box"/>
+  <text x="114.0" y="515.0" class="t" text-anchor="middle">Boot</text>
+  <text x="114.0" y="533.0" class="d" text-anchor="middle">the wind comes</text>
+  <text x="114.0" y="550.0" class="d" text-anchor="middle">and goes</text>
+  <text x="114.0" y="567.0" class="k" text-anchor="middle">pressure</text>
+  <text x="114.0" y="584.0" class="k" text-anchor="middle">windAttack</text>
+  <rect x="234" y="490" width="180" height="108" rx="7" class="box key"/>
+  <text x="324.0" y="515.0" class="t" text-anchor="middle">Tongue</text>
+  <text x="324.0" y="533.0" class="d" text-anchor="middle">a mass on a hardening</text>
+  <text x="324.0" y="550.0" class="d" text-anchor="middle">spring, in sub-steps</text>
+  <text x="324.0" y="567.0" class="k" text-anchor="middle">reedRatio, reedOffset</text>
+  <text x="324.0" y="584.0" class="k" text-anchor="middle">reedDamping, aeroGain</text>
+  <rect x="454" y="490" width="152" height="108" rx="7" class="box"/>
+  <text x="530.0" y="515.0" class="t" text-anchor="middle">Shallot</text>
+  <text x="530.0" y="533.0" class="d" text-anchor="middle">puffs of wind through</text>
+  <text x="530.0" y="550.0" class="d" text-anchor="middle">the opening</text>
+  <text x="530.0" y="567.0" class="k" text-anchor="middle">reedGap, flowGain</text>
+  <text x="530.0" y="584.0" class="k" text-anchor="middle">contactStiffness</text>
+  <rect x="646" y="490" width="160" height="108" rx="7" class="box"/>
+  <text x="726.0" y="515.0" class="t" text-anchor="middle">Resonator</text>
+  <text x="726.0" y="533.0" class="d" text-anchor="middle">delay, low-pass</text>
+  <text x="726.0" y="550.0" class="k" text-anchor="middle">bore, reflection</text>
+  <text x="726.0" y="567.0" class="k" text-anchor="middle">lossRatio</text>
+  <text x="726.0" y="584.0" class="k" text-anchor="middle">directMix</text>
+  <path d="M194 544 L234 544" class="c" marker-end="url(#c)"/>
+  <path d="M414 544 L454 544" class="s" marker-end="url(#s)"/>
+  <path d="M606 544 L646 544" class="s" marker-end="url(#s)"/>
+  <path d="M806 544 L982 544" class="s"/>
+  <circle cx="982" cy="544" r="3.2" fill="#24292f"/>
+  <text x="853" y="537" class="l" text-anchor="middle">sound</text>
+  <path d="M726 598 L726 620 L324 620 L324 598" class="s" marker-end="url(#s)"/>
+  <text x="530" y="614" class="l" text-anchor="middle">coupling: the pressure in the resonator pulls the tongue</text>
+  <text x="34" y="690" class="bt" text-anchor="start">Body and voicing</text>
+  <text x="974" y="690" class="rate" text-anchor="end">audio rate</text>
+  <rect x="34" y="702" width="160" height="100" rx="7" class="box"/>
+  <text x="114.0" y="740.0" class="t" text-anchor="middle">Low-pass</text>
+  <text x="114.0" y="758.0" class="d" text-anchor="middle">order 8, back to</text>
+  <text x="114.0" y="775.0" class="d" text-anchor="middle">the audio rate</text>
+  <rect x="234" y="702" width="190" height="100" rx="7" class="box"/>
+  <text x="329.0" y="731.5" class="t" text-anchor="middle">Radiation</text>
+  <text x="329.0" y="749.5" class="d" text-anchor="middle">six modes of the bore</text>
+  <text x="329.0" y="766.5" class="k" text-anchor="middle">boreDiameter</text>
+  <text x="329.0" y="783.5" class="k" text-anchor="middle">boreTaper</text>
+  <rect x="464" y="702" width="230" height="100" rx="7" class="box"/>
+  <text x="579.0" y="731.5" class="t" text-anchor="middle">Voicing</text>
+  <text x="579.0" y="749.5" class="d" text-anchor="middle">harmonics 2 to 8, formant</text>
+  <text x="579.0" y="766.5" class="k" text-anchor="middle">harmonic2Gain …</text>
+  <text x="579.0" y="783.5" class="k" text-anchor="middle">formant_hz, formant_gain_db</text>
+  <rect x="734" y="702" width="240" height="100" rx="7" class="box"/>
+  <text x="854.0" y="731.5" class="t" text-anchor="middle">End of the note</text>
+  <text x="854.0" y="749.5" class="d" text-anchor="middle">the pipe rings, then fades;</text>
+  <text x="854.0" y="766.5" class="d" text-anchor="middle">the second output says</text>
+  <text x="854.0" y="783.5" class="d" text-anchor="middle">whether it still sounds</text>
+  <path d="M194 752 L234 752" class="s" marker-end="url(#s)"/>
+  <path d="M424 752 L464 752" class="s" marker-end="url(#s)"/>
+  <path d="M694 752 L734 752" class="s" marker-end="url(#s)"/>
+  <path d="M854 802 L854 838 L114 838 L114 886" class="s" marker-end="url(#s)"/>
+  <path d="M365 838 L365 886" class="s" marker-end="url(#s)"/>
+  <path d="M624 838 L624 886" class="s" marker-end="url(#s)"/>
+  <circle cx="365" cy="838" r="3.2" fill="#24292f"/>
+  <circle cx="624" cy="838" r="3.2" fill="#24292f"/>
+  <text x="480" y="832" class="l" text-anchor="middle">middle and side of the pipes of each windchest</text>
+  <text x="34" y="874" class="bt" text-anchor="start">Church</text>
+  <text x="974" y="874" class="rate" text-anchor="end">48 kHz · church, churchParts</text>
+  <rect x="34" y="886" width="180" height="104" rx="7" class="box"/>
+  <text x="124.0" y="917.5" class="t" text-anchor="middle">Direct sound</text>
+  <text x="124.0" y="935.5" class="d" text-anchor="middle">from each windchest</text>
+  <text x="124.0" y="952.5" class="d" text-anchor="middle">to two microphones</text>
+  <text x="124.0" y="969.5" class="f" text-anchor="middle">r.zone, r.mic</text>
+  <rect x="254" y="886" width="222" height="104" rx="7" class="box"/>
+  <text x="365.0" y="917.5" class="t" text-anchor="middle">Early reflections</text>
+  <text x="365.0" y="935.5" class="d" text-anchor="middle">image sources, orders 1 and 2,</text>
+  <text x="365.0" y="952.5" class="d" text-anchor="middle">then scattered</text>
+  <text x="365.0" y="969.5" class="f" text-anchor="middle">earlyScatter</text>
+  <rect x="516" y="886" width="222" height="104" rx="7" class="box key"/>
+  <text x="627.0" y="917.5" class="t" text-anchor="middle">Late field</text>
+  <text x="627.0" y="935.5" class="d" text-anchor="middle">feedback delay networks</text>
+  <text x="627.0" y="952.5" class="d" text-anchor="middle">of 32 lines, decay per octave</text>
+  <text x="627.0" y="969.5" class="f" text-anchor="middle">lateField</text>
+  <rect x="806" y="886" width="168" height="104" rx="7" class="box"/>
+  <text x="890.0" y="917.5" class="t" text-anchor="middle">Mix</text>
+  <text x="890.0" y="935.5" class="k" text-anchor="middle">wet</text>
+  <text x="890.0" y="952.5" class="k" text-anchor="middle">directTrim</text>
+  <text x="890.0" y="969.5" class="k" text-anchor="middle">earlyTrim, lateTrim</text>
+  <path d="M738 938 L806 938" class="s" marker-end="url(#s)"/>
+  <path d="M124 990 L124 1012 L890 1012 L890 990" class="s" marker-end="url(#s)"/>
+  <path d="M365 990 L365 1012" class="s"/>
+  <circle cx="365" cy="1012" r="3.2" fill="#24292f"/>
+  <text x="34" y="1052" class="k" text-anchor="start">cut_up</text>
+  <text x="84" y="1052" class="d" text-anchor="start">parameter, or field of the voicing v</text>
+  <text x="330" y="1052" class="f" text-anchor="start">lateField</text>
+  <text x="402" y="1052" class="d" text-anchor="start">name in the library</text>
+  <path d="M560 1048 L596 1048" class="s" marker-end="url(#s)"/>
+  <text x="604" y="1052" class="d" text-anchor="start">sound</text>
+  <path d="M680 1048 L716 1048" class="c" marker-end="url(#c)"/>
+  <text x="724" y="1052" class="d" text-anchor="start">wind</text>
+</svg>

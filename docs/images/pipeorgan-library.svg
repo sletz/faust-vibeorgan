@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 690" font-family="Helvetica, Arial, sans-serif" role="img" aria-labelledby="title desc">
+  <title id="title">The functions and the files of pipeorgan.lib</title>
+  <desc id="desc">flue_stop.dsp and reed_stop.dsp call stopPipe, which tunes a voicing of stops.lib and calls fluePipe or reedPipe. The programs of the plugin and of the page call fluePipe_ui, reedPipe_ui, windSupply_ui and church_ui, which add controls to fluePipe, reedPipe, windSupply, tremulant and church. church mixes churchParts, made of earlyScatter and lateField, for a room of dsp/rooms.</desc>
+  <style>
+    text { fill: #24292f; font-size: 13px }
+    .bt { font-size: 16px; font-weight: bold }
+    .t { font-size: 14.5px; font-weight: bold }
+    .rate { fill: #57606a; font-style: italic }
+    .l { fill: #57606a; font-size: 12px }
+    .k, .f { font-family: Menlo, Consolas, monospace; font-size: 11.5px }
+    .k { fill: #b0440a; font-weight: bold }
+    .f { fill: #57606a }
+    .b1 { fill: #fdf0e2 } .b2 { fill: #e6eff9 } .b3 { fill: #e9f4e6 } .b4 { fill: #f0ebf7 } .b5 { fill: #f3f1ea }
+    .box { fill: #ffffff; stroke: #6e7781; stroke-width: 1.2 }
+    .key { stroke: #24292f; stroke-width: 2.2 }
+    .s { fill: none; stroke: #24292f; stroke-width: 1.8 }
+    .c { fill: none; stroke: #b0440a; stroke-width: 1.6; stroke-dasharray: 5 4 }
+  </style>
+  <defs>
+    <marker id="s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#24292f"/></marker>
+    <marker id="c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#b0440a"/></marker>
+  </defs>
+  <rect width="1000" height="690" fill="#ffffff"/>
+  <rect x="10" y="10" width="980" height="98" rx="10" class="b1"/>
+  <rect x="10" y="134" width="980" height="98" rx="10" class="b2"/>
+  <rect x="10" y="258" width="980" height="270" rx="10" class="b3"/>
+  <rect x="10" y="554" width="980" height="98" rx="10" class="b4"/>
+  <text x="34" y="34" class="bt" text-anchor="start">Programs</text>
+  <rect x="34" y="42" width="222" height="54" rx="7" class="box"/>
+  <text x="145.0" y="65.5" class="t" text-anchor="middle">Stops to play</text>
+  <text x="145.0" y="83.5" class="f" text-anchor="middle">flue_stop.dsp, reed_stop.dsp</text>
+  <rect x="296" y="42" width="678" height="54" rx="7" class="box"/>
+  <text x="635.0" y="65.5" class="t" text-anchor="middle">Plugin and web page</text>
+  <text x="635.0" y="83.5" class="f" text-anchor="middle">flue.dsp, reed.dsp, wind.dsp, church_01.dsp … church_10.dsp</text>
+  <text x="34" y="158" class="bt" text-anchor="start">Entry points</text>
+  <rect x="34" y="166" width="222" height="54" rx="7" class="box"/>
+  <text x="145.0" y="189.5" class="t" text-anchor="middle">stopPipe</text>
+  <text x="145.0" y="207.5" class="d" text-anchor="middle">a key plays a stop</text>
+  <rect x="296" y="166" width="184" height="54" rx="7" class="box"/>
+  <text x="388.0" y="189.5" class="t" text-anchor="middle">fluePipe_ui, reedPipe_ui</text>
+  <text x="388.0" y="207.5" class="d" text-anchor="middle">a control per parameter</text>
+  <rect x="522" y="166" width="192" height="54" rx="7" class="box"/>
+  <text x="618.0" y="189.5" class="t" text-anchor="middle">windSupply_ui</text>
+  <text x="618.0" y="207.5" class="d" text-anchor="middle">several divisions</text>
+  <rect x="748" y="166" width="218" height="54" rx="7" class="box"/>
+  <text x="857.0" y="189.5" class="t" text-anchor="middle">church_ui</text>
+  <text x="857.0" y="207.5" class="d" text-anchor="middle">its controls</text>
+  <path d="M145 96 L145 166" class="s" marker-end="url(#s)"/>
+  <path d="M388 96 L388 166" class="s" marker-end="url(#s)"/>
+  <path d="M618 96 L618 166" class="s" marker-end="url(#s)"/>
+  <path d="M857 96 L857 166" class="s" marker-end="url(#s)"/>
+  <text x="34" y="282" class="bt" text-anchor="start">Model</text>
+  <rect x="34" y="296" width="200" height="62" rx="7" class="box key"/>
+  <text x="134.0" y="323.5" class="t" text-anchor="middle">fluePipe</text>
+  <text x="134.0" y="341.5" class="f" text-anchor="middle">v, f, seed, gate, wind</text>
+  <rect x="274" y="296" width="200" height="62" rx="7" class="box key"/>
+  <text x="374.0" y="323.5" class="t" text-anchor="middle">reedPipe</text>
+  <text x="374.0" y="341.5" class="f" text-anchor="middle">v, f, seed, gate, wind</text>
+  <rect x="522" y="296" width="88" height="62" rx="7" class="box"/>
+  <text x="566.0" y="323.5" class="t" text-anchor="middle">tremulant</text>
+  <text x="566.0" y="341.5" class="f" text-anchor="middle">rate, depth</text>
+  <rect x="622" y="296" width="92" height="62" rx="7" class="box"/>
+  <text x="668.0" y="323.5" class="t" text-anchor="middle">windSupply</text>
+  <text x="668.0" y="341.5" class="f" text-anchor="middle">…, load</text>
+  <rect x="748" y="296" width="218" height="62" rx="7" class="box key"/>
+  <text x="857.0" y="323.5" class="t" text-anchor="middle">church</text>
+  <text x="857.0" y="341.5" class="f" text-anchor="middle">r, wet, trims</text>
+  <rect x="748" y="384" width="218" height="54" rx="7" class="box"/>
+  <text x="857.0" y="407.5" class="t" text-anchor="middle">churchParts</text>
+  <text x="857.0" y="425.5" class="d" text-anchor="middle">direct, early, late</text>
+  <rect x="748" y="462" width="102" height="54" rx="7" class="box"/>
+  <text x="799.0" y="494.0" class="t" text-anchor="middle">earlyScatter</text>
+  <rect x="864" y="462" width="102" height="54" rx="7" class="box"/>
+  <text x="915.0" y="494.0" class="t" text-anchor="middle">lateField</text>
+  <rect x="34" y="462" width="200" height="54" rx="7" class="box"/>
+  <text x="134.0" y="485.5" class="t" text-anchor="middle">flueOversampling</text>
+  <text x="134.0" y="503.5" class="d" text-anchor="middle">steps per sample</text>
+  <rect x="274" y="462" width="200" height="54" rx="7" class="box"/>
+  <text x="374.0" y="485.5" class="t" text-anchor="middle">fastTanh</text>
+  <text x="374.0" y="503.5" class="d" text-anchor="middle">saturation</text>
+  <path d="M120 220 L120 296" class="s" marker-end="url(#s)"/>
+  <path d="M180 220 L180 246 L330 246 L330 296" class="s" marker-end="url(#s)"/>
+  <path d="M420 220 L420 296" class="s" marker-end="url(#s)"/>
+  <path d="M360 220 L360 270 L205 270 L205 296" class="s" marker-end="url(#s)"/>
+  <path d="M566 220 L566 296" class="s" marker-end="url(#s)"/>
+  <path d="M668 220 L668 296" class="s" marker-end="url(#s)"/>
+  <path d="M857 220 L857 296" class="s" marker-end="url(#s)"/>
+  <path d="M857 358 L857 384" class="s" marker-end="url(#s)"/>
+  <path d="M799 438 L799 462" class="s" marker-end="url(#s)"/>
+  <path d="M915 438 L915 462" class="s" marker-end="url(#s)"/>
+  <path d="M110 358 L110 462" class="s" marker-end="url(#s)"/>
+  <path d="M180 358 L180 410 L340 410 L340 462" class="s" marker-end="url(#s)"/>
+  <path d="M400 358 L400 462" class="s" marker-end="url(#s)"/>
+  <text x="34" y="578" class="bt" text-anchor="start">Data</text>
+  <rect x="34" y="586" width="222" height="54" rx="7" class="box"/>
+  <text x="145.0" y="609.5" class="t" text-anchor="middle">Seven stops</text>
+  <text x="145.0" y="627.5" class="f" text-anchor="middle">stops.lib</text>
+  <rect x="296" y="586" width="184" height="54" rx="7" class="box"/>
+  <text x="388.0" y="609.5" class="t" text-anchor="middle">Ten organs</text>
+  <text x="388.0" y="627.5" class="f" text-anchor="middle">banks/*.json</text>
+  <rect x="748" y="586" width="218" height="54" rx="7" class="box"/>
+  <text x="857.0" y="609.5" class="t" text-anchor="middle">Ten churches</text>
+  <text x="857.0" y="627.5" class="f" text-anchor="middle">rooms/*.lib</text>
+  <path d="M34 613 L18 613 L18 193 L34 193" class="c" marker-end="url(#c)"/>
+  <path d="M480 613 L498 613 L498 96" class="c" marker-end="url(#c)"/>
+  <path d="M966 613 L980 613 L980 193 L966 193" class="c" marker-end="url(#c)"/>
+  <path d="M34 672 L70 672" class="s" marker-end="url(#s)"/>
+  <text x="78" y="676" class="d" text-anchor="start">calls</text>
+  <path d="M150 672 L186 672" class="c" marker-end="url(#c)"/>
+  <text x="194" y="676" class="d" text-anchor="start">data, given as a parameter or set by the host</text>
+</svg>

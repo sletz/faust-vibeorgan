@@ -1,0 +1,141 @@
+{
+	"name": "church_06",
+	"filename": "church_06.dsp",
+	"version": "0.10.0",
+	"compile_options": "-lang wasm -single",
+	"library_list": ["dsp/pipeorgan.lib","dsp/rooms/06-german-romantic.lib","/usr/local/share/faust/basics.lib","/usr/local/share/faust/signals.lib","/usr/local/share/faust/routes.lib","/usr/local/share/faust/filters.lib","/usr/local/share/faust/maths.lib","/usr/local/share/faust/platform.lib"],
+	"include_pathnames": ["dsp","/usr/local/share/faust","/usr/share/faust"],
+	"size": 3529752,
+	"inputs": 16,
+	"outputs": 2,
+	"sr_index": 0,
+	"meta": [ 
+		{ "author": "Grame, after VibeOrgan by Pemace Electro" },
+		{ "basics.lib/name": "Faust Basic Element Library" },
+		{ "basics.lib/version": "1.23.10" },
+		{ "compile_options": "-lang wasm -single" },
+		{ "filename": "church_06.dsp" },
+		{ "filters.lib/name": "Faust Filters Library" },
+		{ "filters.lib/tf22t:author": "Julius O. Smith III" },
+		{ "filters.lib/tf22t:copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>" },
+		{ "filters.lib/tf22t:license": "LicenseRef-STK-4.3" },
+		{ "filters.lib/version": "1.13.7" },
+		{ "license": "GPL-3.0-only" },
+		{ "maths.lib/author": "GRAME" },
+		{ "maths.lib/copyright": "GRAME" },
+		{ "maths.lib/license": "LicenseRef-LGPL-2.1-or-later-with-Faust-exception" },
+		{ "maths.lib/name": "Faust Math Library" },
+		{ "maths.lib/version": "2.9.6" },
+		{ "name": "church_06" },
+		{ "pipeorgan.lib/author": "Grame, after VibeOrgan by Pemace Electro" },
+		{ "pipeorgan.lib/church:author": "Grame, after VibeOrgan by Pemace Electro" },
+		{ "pipeorgan.lib/church:license": "GPL-3.0-only" },
+		{ "pipeorgan.lib/churchParts:author": "Grame, after VibeOrgan by Pemace Electro" },
+		{ "pipeorgan.lib/churchParts:license": "GPL-3.0-only" },
+		{ "pipeorgan.lib/church_ui:author": "Grame, after VibeOrgan by Pemace Electro" },
+		{ "pipeorgan.lib/church_ui:license": "GPL-3.0-only" },
+		{ "pipeorgan.lib/copyright": "Copyright (C) 2026 Pemace Electro (VibeOrgan), Grame (Faust port)" },
+		{ "pipeorgan.lib/earlyScatter:author": "Grame, after VibeOrgan by Pemace Electro" },
+		{ "pipeorgan.lib/earlyScatter:license": "GPL-3.0-only" },
+		{ "pipeorgan.lib/lateField:author": "Grame, after VibeOrgan by Pemace Electro" },
+		{ "pipeorgan.lib/lateField:license": "GPL-3.0-only" },
+		{ "pipeorgan.lib/license": "GPL-3.0-only" },
+		{ "pipeorgan.lib/name": "Pipe organ library" },
+		{ "pipeorgan.lib/version": "0.5.0" },
+		{ "platform.lib/name": "Generic Platform Library" },
+		{ "platform.lib/version": "1.3.2" },
+		{ "rooms/06-german-romantic.lib/license": "GPL-3.0-only" },
+		{ "rooms/06-german-romantic.lib/name": "06 German Romantic - 1890 - Three manuals" },
+		{ "routes.lib/hadamard:author": "Remy Muller, revised by Romain Michon" },
+		{ "routes.lib/name": "Faust Signal Routing Library" },
+		{ "routes.lib/version": "1.4.1" },
+		{ "signals.lib/name": "Faust Routing Library" },
+		{ "signals.lib/version": "1.8.3" }
+	],
+	"ui": [ 
+		{
+			"type": "hgroup",
+			"label": "Church",
+			"items": [ 
+				{
+					"type": "hslider",
+					"label": "Wet",
+					"varname": "fHslider0",
+					"shortname": "Wet",
+					"address": "/Church/Wet",
+					"index": 4,
+					"meta": [
+						{ "0": "" }
+					],
+					"init": 0.45,
+					"min": 0,
+					"max": 1,
+					"step": 0.001
+				},
+				{
+					"type": "hslider",
+					"label": "Direct",
+					"varname": "fHslider1",
+					"shortname": "Direct",
+					"address": "/Church/Direct",
+					"index": 12,
+					"meta": [
+						{ "1": "" },
+						{ "unit": "dB" }
+					],
+					"init": 0,
+					"min": -60,
+					"max": 12,
+					"step": 0.1
+				},
+				{
+					"type": "hslider",
+					"label": "Early",
+					"varname": "fHslider2",
+					"shortname": "Early",
+					"address": "/Church/Early",
+					"index": 16,
+					"meta": [
+						{ "2": "" },
+						{ "unit": "dB" }
+					],
+					"init": 0,
+					"min": -60,
+					"max": 12,
+					"step": 0.1
+				},
+				{
+					"type": "hslider",
+					"label": "Late",
+					"varname": "fHslider3",
+					"shortname": "Late",
+					"address": "/Church/Late",
+					"index": 20,
+					"meta": [
+						{ "3": "" },
+						{ "unit": "dB" }
+					],
+					"init": 0,
+					"min": -60,
+					"max": 12,
+					"step": 0.1
+				},
+				{
+					"type": "hslider",
+					"label": "Volume",
+					"varname": "fHslider4",
+					"shortname": "Volume",
+					"address": "/Church/Volume",
+					"index": 8,
+					"meta": [
+						{ "4": "" }
+					],
+					"init": 1,
+					"min": 0,
+					"max": 4,
+					"step": 0.0001
+				}
+			]
+		}
+	]
+}

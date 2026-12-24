@@ -1,0 +1,225 @@
+# Builds the iPlug2 plugin on GitHub, kept as artifacts of the run: AU, VST3, CLAP and standalone application for macOS
+# (Apple silicon and Intel), VST3, CLAP and standalone application for Windows (x86-64). The C++ of the Faust programs is
+# not in the repository: the first job builds faust-rs from its sources and writes it (make cpp), the others compile it.
+#
+# A tag "v" + the version of the project (scripts/version.py), as v0.5.0, also publishes a release with the archives and
+# the notes of CHANGELOG.md.
+name: Plugins
+
+on:
+  push:
+    branches: [main]
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]   # paths does not apply to tags
+    paths: [".github/workflows/plugins.yml", "dsp/**", "plugin/**", "banks/**", "music/**", "scripts/**", "Makefile"]
+  pull_request:
+    paths: [".github/workflows/plugins.yml", "dsp/**", "plugin/**", "banks/**", "music/**", "scripts/**", "Makefile"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plugins-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type == 'branch' }}
+
+env:
+  # The versions the port is developed with: raise them together with a run of make parity
+  FAUSTRS_REF: 3d7744ef80bcdda12b5dea95f7af847f0757471b        # grame-cncm/faust-rs, 0.10.0
+  FAUSTLIBRARIES_REF: d02cd2479fa657bf25e0fe714efb01a26e33d811 # grame-cncm/faustlibraries
+  FAUST_REF: 8c00913e44d42f9d25aa3f1a0d500bde5662d7bc          # grame-cncm/faust, tag 2.88.0: the headers UI.h, meta.h, dsp.h
+
+jobs:
+  export:
+    name: C++ (faust-rs)
+    # macOS, as on the developer's machine: the constants that faust-rs folds depend on the mathematical library of the system
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the version
+        run: |
+          version=$(python3 scripts/version.py)
+          echo "version $version"
+          if [ "$GITHUB_REF_TYPE" = tag ]; then test "v$version" = "$GITHUB_REF_NAME"; fi
+
+      - name: Check out the Faust standard libraries
+        uses: actions/checkout@v7
+        with:
+          repository: grame-cncm/faustlibraries
+          ref: ${{ env.FAUSTLIBRARIES_REF }}
+          path: deps/faustlibraries
+
+      - name: Check out the Faust headers
+        uses: actions/checkout@v7
+        with:
+          repository: grame-cncm/faust
+          ref: ${{ env.FAUST_REF }}
+          path: deps/faust
+          sparse-checkout: architecture/faust
+
+      - name: Look for faust-rs in the cache
+        id: faust-rs
+        uses: actions/cache@v6
+        with:
+          path: deps/bin
+          key: faust-rs-${{ runner.os }}-${{ runner.arch }}-${{ env.FAUSTRS_REF }}
+
+      - name: Check out faust-rs
+        if: steps.faust-rs.outputs.cache-hit != 'true'
+        uses: actions/checkout@v7
+        with:
+          repository: grame-cncm/faust-rs
+          ref: ${{ env.FAUSTRS_REF }}
+          path: deps/faust-rs
+
+      - name: Build faust-rs
+        if: steps.faust-rs.outputs.cache-hit != 'true'
+        working-directory: deps/faust-rs
+        run: |
+          cargo build --release --locked -p compiler --bin faust-rs
+          mkdir -p ../bin && cp target/release/faust-rs ../bin/
+
+      - name: Write the C++ of the programs and of the instruments
+        env:
+          FAUST_LIB_PATH: ${{ github.workspace }}/deps/faustlibraries
+        run: |
+          deps/bin/faust-rs --version
+          make -j3 cpp \
+            FAUSTRS="$PWD/deps/bin/faust-rs" \
+            FAUST_ARCH_DIR="$PWD/deps/faust/architecture" \
+            FAUST_INC_DIR="$PWD/deps/faust/architecture"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: generated
+          path: generated
+          retention-days: 5
+          if-no-files-found: error
+
+  build:
+    name: ${{ matrix.name }}
+    needs: export
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, name: "macOS (AU, VST3, CLAP, standalone)", flags: '-G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0', archive: Faust-VibeOrgan-macOS.zip }
+          - { os: windows-latest, name: "Windows (VST3, CLAP, standalone)", flags: "-A x64", archive: Faust-VibeOrgan-Windows.zip }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: generated
+          path: generated
+
+      - name: Check out the Faust headers
+        uses: actions/checkout@v7
+        with:
+          repository: grame-cncm/faust
+          ref: ${{ env.FAUST_REF }}
+          path: deps/faust
+          sparse-checkout: architecture/faust
+
+      - name: Ninja
+        if: runner.os == 'macOS'
+        run: which ninja || brew install ninja
+
+      - name: Download iPlug2 and the SDKs
+        run: scripts/fetch_iplug2.sh ${{ runner.os == 'macOS' && 'build-validator' || '' }}
+
+      - name: Build the plugin
+        run: |
+          cmake -S plugin -B build/plugin ${{ matrix.flags }} -DFAUST_INCLUDE_DIR="$PWD/deps/faust/architecture"
+          cmake --build build/plugin --config Release --parallel 4
+          find build/plugin/out -maxdepth 3
+
+      - name: Sign (ad hoc) and check the architectures
+        if: runner.os == 'macOS'
+        working-directory: build/plugin/out
+        run: |
+          for b in FaustVibeOrgan.app FaustVibeOrgan.vst3 FaustVibeOrgan.clap FaustVibeOrgan.component; do
+            codesign --force --sign - "$b"
+            codesign --verify --strict "$b"
+            for arch in arm64 x86_64; do lipo "$b/Contents/MacOS/FaustVibeOrgan" -verify_arch $arch; done
+          done
+
+      - name: Validate the VST3
+        if: runner.os == 'macOS'
+        run: build/iPlug2/Dependencies/IPlug/VST3_SDK/validator build/plugin/out/FaustVibeOrgan.vst3
+
+      - name: Validate the AU
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          ditto build/plugin/out/FaustVibeOrgan.component ~/Library/Audio/Plug-Ins/Components/FaustVibeOrgan.component
+          killall -9 AudioComponentRegistrar || true
+          for i in 1 2 3 4 5 6; do   # macOS takes some time to see a new component
+            if auval -a 2>/dev/null | grep -q 'aumu FVbO Grme'; then break; fi
+            sleep 10
+          done
+          auval -v aumu FVbO Grme
+
+      # One archive per system: the artifact alone would lose the permission to execute
+      - name: Pack
+        env:
+          ARCHIVE: ${{ matrix.archive }}
+        run: |
+          mkdir "Faust VibeOrgan"
+          cp LICENSE NOTICE "Faust VibeOrgan/"
+          for f in build/plugin/out/FaustVibeOrgan.{app,component,vst3,clap,exe}; do
+            if [ -e "$f" ]; then cp -R "$f" "Faust VibeOrgan/"; fi
+          done
+          ls -R "Faust VibeOrgan"
+          case "$RUNNER_OS" in
+            macOS) ditto -c -k --keepParent "Faust VibeOrgan" "$ARCHIVE" ;;
+            Windows) 7z a "$ARCHIVE" "Faust VibeOrgan" ;;
+          esac
+
+      - uses: actions/upload-artifact@v7
+        with:
+          path: ${{ matrix.archive }}
+          archive: false   # already an archive: uploaded as it is
+          if-no-files-found: error
+
+  # On a branch, everything but the last step: a release has nothing left to discover
+  release:
+    name: Release
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: Faust-VibeOrgan-*
+          path: downloads
+          merge-multiple: true
+          skip-decompress: true
+
+      - name: Name the archives after the version
+        run: |
+          version=$(python3 scripts/version.py)
+          python3 scripts/version.py --notes > notes.md
+          mkdir archives
+          for system in macOS Windows; do
+            mv "downloads/Faust-VibeOrgan-$system.zip" "archives/Faust-VibeOrgan-$version-$system.zip"
+            unzip -tq "archives/Faust-VibeOrgan-$version-$system.zip"
+          done
+          (cd archives && sha256sum * | tee SHA256SUMS.txt)
+          cat notes.md
+
+      - name: Publish the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" archives/* --verify-tag --title "Faust VibeOrgan ${GITHUB_REF_NAME#v}" --notes-file notes.md

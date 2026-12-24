@@ -1,0 +1,8 @@
+{
+ "comment": "Accepted deviations of `python -m faustcheck jumps`, each with its reason.",
+ "accepted": {
+  "flue": {
+   "jump": "not a divergence: the control gain goes up to 65536, the bound of its field in the instruments of VibeOrgan (whose pipes use less than 1), and its jumps reach that level. With gain left at 0.5 the same jumps peak under 5. Measured: peak 8.15e+04 at 192 kHz."
+  }
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "comment": "Accepted single/double precision debt of `python -m faustcheck precision`: `expected`, the cases whose outputs differ by definition, each with its reason; `nonfinite`, the rates where -single may be non-finite; `level`, the worst level gap accepted (x margin). flue: a self-sustained oscillation started by noise, where rounding shifts the phase; 0.1 % of level, at 192 kHz.",
+ "threshold": 0.001,
+ "margin": 2.0,
+ "rates": [
+  44100,
+  48000,
+  88200,
+  96000,
+  176400,
+  192000
+ ],
+ "seconds": 1.0,
+ "expected": {},
+ "nonfinite": {},
+ "level": {
+  "flue": 0.00103
+ }
+}

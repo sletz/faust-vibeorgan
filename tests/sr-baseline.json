@@ -1,0 +1,10 @@
+{
+ "comment": "Accepted deviations of `python -m faustcheck sr`, each with its reason.",
+ "accepted": {
+  "flue": {
+   "spectrum": "as the original: the breath and the turbulence draw one random number per step of the loop, whose rate follows the sample rate, so their density and the start of the note they trigger move with it. The engine always runs at 48 kHz, where the pipes were voiced. Measured: the 125 Hz octave moves by 2.30 dB against the others (output 0): -27.15 -29.45 -27.55 dB at 44.1, 96, 192 kHz",
+   "level": "as the original: the breath and the turbulence draw one random number per step of the loop, whose rate follows the sample rate, so their density and the start of the note they trigger move with it. The engine always runs at 48 kHz, where the pipes were voiced. Measured: the level from 88 Hz to 5.7 kHz moves by +0.00 -0.09 -1.05 dB (output 0), neither unchanged nor -0.00 -3.38 -6.39 (white noise) nor -0.00 -6.76 -12.78 (impulses)",
+   "onset": "as the original: the breath and the turbulence draw one random number per step of the loop, whose rate follows the sample rate, so their density and the start of the note they trigger move with it. The engine always runs at 48 kHz, where the pipes were voiced. Measured: the envelope reaches -20 dB at 0.20, 0.14, 0.20 s (output 0) at 44.1, 96, 192 kHz"
+  }
+ }
+}
