@@ -3,9 +3,9 @@
 	"filename": "reed.dsp",
 	"version": "0.10.0",
 	"compile_options": "-lang wasm -double",
-	"library_list": ["dsp/pipeorgan.lib","/usr/local/share/faust/maths.lib","/usr/local/share/faust/platform.lib","/usr/local/share/faust/basics.lib","/usr/local/share/faust/filters.lib"],
+	"library_list": ["dsp/pipeorgan.lib","/usr/local/share/faust/maths.lib","/usr/local/share/faust/platform.lib","/usr/local/share/faust/basics.lib","/usr/local/share/faust/routes.lib"],
 	"include_pathnames": ["dsp","/usr/local/share/faust","/usr/share/faust"],
-	"size": 69192,
+	"size": 68328,
 	"inputs": 1,
 	"outputs": 2,
 	"sr_index": 0,
@@ -15,11 +15,6 @@
 		{ "basics.lib/version": "1.23.10" },
 		{ "compile_options": "-lang wasm -double" },
 		{ "filename": "reed.dsp" },
-		{ "filters.lib/name": "Faust Filters Library" },
-		{ "filters.lib/tf22t:author": "Julius O. Smith III" },
-		{ "filters.lib/tf22t:copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>" },
-		{ "filters.lib/tf22t:license": "LicenseRef-STK-4.3" },
-		{ "filters.lib/version": "1.13.7" },
 		{ "license": "GPL-3.0-only" },
 		{ "maths.lib/author": "GRAME" },
 		{ "maths.lib/copyright": "GRAME" },
@@ -39,7 +34,9 @@
 		{ "pipeorgan.lib/reedPipe_ui:license": "GPL-3.0-only" },
 		{ "pipeorgan.lib/version": "0.5.0" },
 		{ "platform.lib/name": "Generic Platform Library" },
-		{ "platform.lib/version": "1.3.2" }
+		{ "platform.lib/version": "1.3.2" },
+		{ "routes.lib/name": "Faust Signal Routing Library" },
+		{ "routes.lib/version": "1.4.1" }
 	],
 	"ui": [ 
 		{
@@ -75,7 +72,7 @@
 							"varname": "fEntry41",
 							"shortname": "gain",
 							"address": "/Reed_pipe/Pipe/gain",
-							"index": 368,
+							"index": 344,
 							"meta": [
 								{ "1": "" }
 							],
@@ -101,7 +98,7 @@
 							"varname": "fEntry0",
 							"shortname": "seed",
 							"address": "/Reed_pipe/Pipe/seed",
-							"index": 384,
+							"index": 360,
 							"meta": [
 								{ "3": "" }
 							],
@@ -116,7 +113,7 @@
 							"varname": "fEntry42",
 							"shortname": "pan",
 							"address": "/Reed_pipe/Pipe/pan",
-							"index": 376,
+							"index": 352,
 							"meta": [
 								{ "4": "" },
 								{ "unit": "rad" }
@@ -132,7 +129,7 @@
 							"varname": "fHbargraph43",
 							"shortname": "alive",
 							"address": "/Reed_pipe/Pipe/alive",
-							"index": 2208,
+							"index": 1960,
 							"meta": [
 								{ "6": "" }
 							],
@@ -154,7 +151,7 @@
 							"varname": "fEntry5",
 							"shortname": "pressure",
 							"address": "/Reed_pipe/Wind/pressure",
-							"index": 248,
+							"index": 240,
 							"meta": [
 								{ "0": "" }
 							],
@@ -199,7 +196,7 @@
 							"varname": "fEntry3",
 							"shortname": "wander_depth",
 							"address": "/Reed_pipe/Wind/wander_depth",
-							"index": 264,
+							"index": 256,
 							"meta": [
 								{ "3": "" }
 							],
@@ -230,7 +227,7 @@
 							"varname": "fEntry2",
 							"shortname": "wind_sensitivity",
 							"address": "/Reed_pipe/Wind/wind_sensitivity",
-							"index": 256,
+							"index": 248,
 							"meta": [
 								{ "5": "" }
 							],
@@ -269,7 +266,7 @@
 							"varname": "fEntry14",
 							"shortname": "flowGain",
 							"address": "/Reed_pipe/Reed/flowGain",
-							"index": 224,
+							"index": 216,
 							"meta": [
 								{ "10": "" }
 							],
@@ -284,7 +281,7 @@
 							"varname": "fEntry15",
 							"shortname": "noiseLevel",
 							"address": "/Reed_pipe/Reed/noiseLevel",
-							"index": 296,
+							"index": 288,
 							"meta": [
 								{ "11": "" }
 							],
@@ -315,7 +312,7 @@
 							"varname": "fEntry7",
 							"shortname": "reedDamping",
 							"address": "/Reed_pipe/Reed/reedDamping",
-							"index": 272,
+							"index": 264,
 							"meta": [
 								{ "2": "" }
 							],
@@ -330,7 +327,7 @@
 							"varname": "fEntry8",
 							"shortname": "aeroGain",
 							"address": "/Reed_pipe/Reed/aeroGain",
-							"index": 240,
+							"index": 232,
 							"meta": [
 								{ "3": "" }
 							],
@@ -345,7 +342,7 @@
 							"varname": "fEntry9",
 							"shortname": "reedGap",
 							"address": "/Reed_pipe/Reed/reedGap",
-							"index": 232,
+							"index": 224,
 							"meta": [
 								{ "4": "" }
 							],
@@ -375,7 +372,7 @@
 							"varname": "fEntry17",
 							"shortname": "reedCurvature",
 							"address": "/Reed_pipe/Reed/reedCurvature",
-							"index": 280,
+							"index": 272,
 							"meta": [
 								{ "6": "" }
 							],
@@ -405,7 +402,7 @@
 							"varname": "fEntry12",
 							"shortname": "contactDamping",
 							"address": "/Reed_pipe/Reed/contactDamping",
-							"index": 304,
+							"index": 296,
 							"meta": [
 								{ "8": "" }
 							],
@@ -420,7 +417,7 @@
 							"varname": "fEntry13",
 							"shortname": "coupling",
 							"address": "/Reed_pipe/Reed/coupling",
-							"index": 288,
+							"index": 280,
 							"meta": [
 								{ "9": "" }
 							],
@@ -444,7 +441,7 @@
 							"varname": "fEntry19",
 							"shortname": "bore",
 							"address": "/Reed_pipe/Bore/bore",
-							"index": 112,
+							"index": 144,
 							"meta": [
 								{ "0": "" },
 								{ "unit": "ms" }
@@ -460,7 +457,7 @@
 							"varname": "fEntry28",
 							"shortname": "lengthRatio",
 							"address": "/Reed_pipe/Bore/lengthRatio",
-							"index": 128,
+							"index": 120,
 							"meta": [
 								{ "1": "" }
 							],
@@ -475,7 +472,7 @@
 							"varname": "fEntry26",
 							"shortname": "boreDiameter",
 							"address": "/Reed_pipe/Bore/boreDiameter",
-							"index": 144,
+							"index": 136,
 							"meta": [
 								{ "2": "" },
 								{ "unit": "mm" }
@@ -491,7 +488,7 @@
 							"varname": "fEntry27",
 							"shortname": "boreTaper",
 							"address": "/Reed_pipe/Bore/boreTaper",
-							"index": 136,
+							"index": 128,
 							"meta": [
 								{ "3": "" }
 							],
@@ -506,7 +503,7 @@
 							"varname": "fEntry29",
 							"shortname": "reflection",
 							"address": "/Reed_pipe/Bore/reflection",
-							"index": 120,
+							"index": 112,
 							"meta": [
 								{ "4": "" }
 							],
@@ -622,7 +619,7 @@
 							"varname": "fEntry16",
 							"shortname": "directMix",
 							"address": "/Reed_pipe/Voicing/directMix",
-							"index": 216,
+							"index": 304,
 							"meta": [
 								{ "1": "" }
 							],

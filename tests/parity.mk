@@ -1,6 +1,6 @@
 # make parity: the ten organs against VibeOrgan, compiled from its own sources (build/vibeorgan, or VIBEORGAN=DIR).
 REF = $(VIBEORGAN)/sources/windows/VibeOrganPlugins
-PARITYFLAGS = -std=c++20 -O2 -ffp-contract=off -fno-slp-vectorize -I $(REF)/src -I $(VIBEORGAN)/dependencies/json/include
+PARITYFLAGS = -std=c++20 -O2 -ffp-contract=off -I $(REF)/src -I $(VIBEORGAN)/dependencies/json/include
 COMPARE = pipes wind organ
 .PHONY: parity banks
 

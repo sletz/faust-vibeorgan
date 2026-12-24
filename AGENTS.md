@@ -19,6 +19,8 @@ The Faust port of [VibeOrgan](https://github.com/pemaceelectro-cmd/vibeorgan), a
 2. **48 kHz.** The engine always runs at this rate; the hosts convert. The tables of the churches are in samples.
 3. **Voices in double, churches in single** precision. Voices must also hold in single, for the other architectures.
 4. **`tests/*-baseline.json`** accept a deviation of faustcheck only with its reason, written by hand.
-5. **Clang needs `-fno-slp-vectorize`** here: its SLP vectorizer makes this code some 1.5 times slower.
+5. **Speed is measured**, in cycles and against the version before. The C++ of the churches is written with `-ss 3`
+   for clang's SLP vectorizer; without `-ss 3` that vectorizer does nothing for them. Before adding a state or a
+   product to a pipe, read the generated loop: faust-rs shares neither a tick inside two loops nor a sum it flattens.
 6. The version is that of `scripts/version.py`; `CHANGELOG.md` has a section for it. A tag `vX.Y.Z` makes
    GitHub build and publish the release (`.github/workflows/plugins.yml`).

@@ -91,7 +91,7 @@ the macOS plugins, and publishes a release for each tag `vX.Y.Z`.
 from the mouse, a touch screen, the computer keyboard, or a MIDI keyboard once *MIDI* is clicked (Chrome, Edge,
 Firefox): channel 1 plays the manual marked by the dot, the next ones their division, controller 11 the swell box.
 
-When it starts, it measures how many pipes the machine can sound (some 70 on an Apple M-series computer) and keeps
+When it starts, it measures how many pipes the machine can sound (110, the most it takes, on an Apple M5 at rest) and keeps
 to it: beyond, the pipes released first are cut, and if none is, a new pipe stays silent. A tutti on a large chord needs the plugin, which has 512 voices and
 spreads them over several cores.
 
@@ -102,21 +102,25 @@ the same random seeds, and subtracts the two sounds.
 
 | Organ | Worst pipe | Church | Whole organ | Page against plugin |
 | --- | ---: | ---: | ---: | ---: |
-| Central German Baroque, 1740 | -100 dB | -75 dB | -55 dB | -77 dB |
-| French Symphonic, 1880 | -65 dB | -73 dB | -56 dB | -75 dB |
-| French Classical, 1750 | -101 dB | -73 dB | -58 dB | -76 dB |
-| North German Baroque, 1690 | -100 dB | -72 dB | -52 dB | -76 dB |
-| French Romantic, 1850 | -107 dB | -74 dB | -58 dB | -76 dB |
-| German Romantic, 1890 | -102 dB | -74 dB | -58 dB | -74 dB |
-| Italian Renaissance, 1600 | -103 dB | -73 dB | -54 dB | -76 dB |
-| Iberian Baroque, 1750 | -100 dB | -73 dB | -48 dB | -76 dB |
-| English Romantic, 1900 | -100 dB | -73 dB | -56 dB | -76 dB |
-| French Neoclassical, 1960 | -96 dB | -73 dB | -52 dB | -74 dB |
+| Central German Baroque, 1740 | -100 dB | -76 dB | -55 dB | -79 dB |
+| French Symphonic, 1880 | -65 dB | -74 dB | -55 dB | -77 dB |
+| French Classical, 1750 | -101 dB | -73 dB | -57 dB | -78 dB |
+| North German Baroque, 1690 | -100 dB | -74 dB | -52 dB | -78 dB |
+| French Romantic, 1850 | -107 dB | -76 dB | -57 dB | -80 dB |
+| German Romantic, 1890 | -102 dB | -74 dB | -60 dB | -77 dB |
+| Italian Renaissance, 1600 | -103 dB | -74 dB | -54 dB | -78 dB |
+| Iberian Baroque, 1750 | -100 dB | -74 dB | -48 dB | -78 dB |
+| English Romantic, 1900 | -100 dB | -73 dB | -57 dB | -79 dB |
+| French Neoclassical, 1960 | -96 dB | -72 dB | -52 dB | -77 dB |
 
 Each figure is the level of the difference, against that of the original. The pipes are compared one by one, on every
 rank and one note per octave, in double precision; the wind differs by less than 2e-12 of its pressure. One pipe
 stands out, a reed of the French Symphonic Clairon 4 at −65 dB; all the others are at −96 dB or below. The whole organ plays a chord on every division with a tremulant, through its bellows and its church, whose
 networks run in single precision and move slowly.
+
+The Faust engine takes about the CPU time of the original: on an Apple M5, with the flags of the plugin, 0.9 times that
+of the C++ on the French Symphonic and the English Romantic organs (chords of 20 and 24 pipes), 1.1 times on the French
+Romantic and the Italian Renaissance (12 pipes). `make parity` prints other ratios: it compiles for equal sounds, not for speed.
 
 `make check-robust` runs [faustcheck](https://github.com/grame-cncm/faustcheck) on the pipes and the wind: controls
 at their bounds and jumping between them, second `init`, two minutes at 192 kHz, other sample rates, single against

@@ -5,7 +5,7 @@ import { FaustWasmDsp } from "./faust-wasm-dsp.js";
 import { temperaments } from "./temperaments.js";
 
 export const SAMPLE_RATE = 48000;
-export const REED_COST = 2.2; // of a reed voice, in flue voices
+export const REED_COST = 2.6; // of a reed voice, in flue voices
 const MAX_DIVISIONS = 5;
 const at = (x, i) => (Array.isArray(x) ? x[i] : x);
 const fraction = (db) => (2 / Math.PI) * Math.atan(10 ** (db / 20));

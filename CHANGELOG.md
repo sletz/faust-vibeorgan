@@ -1,5 +1,12 @@
 # Changes
 
+## Not released
+
+- **Less CPU**, for the same sound. On an Apple M5, in cycles: a flue pipe -37 %, a reed pipe -12 %,
+  a church -21 to -24 % in the plugin; a whole organ takes 19 to 31 % less time, about that of the original C++.
+  On the web page, in time: a flue pipe -25 %, a reed pipe -9 %, the church measured (French Romantic) -22 %.
+- The documentation of the library lists its public functions only.
+
 ## 0.5.0
 
 The first version: the Faust port of VibeOrgan 0.7.5.

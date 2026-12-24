@@ -84,11 +84,25 @@ _airDensity = 1.2;
 _soundSpeed = 343.0;
 
 //****************************** Internal: filter design ******************************
-// Coefficients are lists of five: b0, b1, b2, a1, a2, for fi.tf22t.
-_biquad(b0, b1, b2, a1, a2) = fi.tf22t(b0, b1, b2, a1, a2);
+// Coefficients are lists of five: b0, b1, b2, a1, a2. The transposed direct form of fi.tf22t, with two memories.
+_biquad(b0, b1, b2, a1, a2, x) = b0 * x + (state ~ _)' with {
+  state(s) = b1 * x - a1 * y + (b2 * x - a2 * y)' with { y = b0 * x + s; };
+};
+// The same where some coefficients are linked: b1 = a1; b1 = b0 and no second order; b0 (1, -2, 1).
+_bellTick(b0, b2, a1, a2, x) = b0 * x + (state ~ _)' with {
+  state(s) = a1 * (x - y) + (b2 * x - a2 * y)' with { y = b0 * x + s; };
+};
+_lowpassTick(b, a, x) = b * (x + x') : + ~ *(0 - a);
+_highpassTick(b, a1, a2, x) = z + (state ~ _)' with {
+  z = b * x;
+  state(s) = (z - a2 * y)' - 2 * z - a1 * y with { y = z + s; };
+};
+// A value that the compiler computes once: without it, the factors of a quotient are spread over its uses, each of
+// which then has its own division.
+_whole(x) = select2(ma.SR > 0, 0, x);
 _tan(c, fs) = tan(ma.PI * _clamp(c, 1, 0.499 * fs) / fs);
-_lowpass1(c, fs) = b, b, 0, (k - 1) / (k + 1), 0 with { k = _tan(c, fs); b = k / (k + 1); };
-_highpass2(c, fs) = n, -2 * n, n, 2 * (k * k - 1) * n, (1 - sqrt(2) * k + k * k) * n
+_lowpass1(c, fs) = b, (k - 1) / (k + 1) with { k = _tan(c, fs); b = k / (k + 1); };
+_highpass2(c, fs) = n, 2 * (k * k - 1) * n, (1 - sqrt(2) * k + k * k) * n
   with { k = _tan(c, fs); n = 1 / (1 + sqrt(2) * k + k * k); };
 // A resonance of gain 1 at f.
 _peak(f, q, fs) = 1 - g, 0, g - 1, -2 * g * cos(w), 2 * g - 1
@@ -111,7 +125,7 @@ _xorshift(s) = c with {
   b = a xor ((a >> 17) & 32767);
   c = b xor (b << 5);
 };
-_bipolar(s) = 2 * (float(s) + _ite(s < 0, 4294967296.0, 0.0)) / 4294967295.0 - 1;
+_bipolar(s) = float(s) * (2 / 4294967295.0) + _ite(s < 0, 2 * 4294967296.0 / 4294967295.0 - 1, -1);
 _seeded(seed) = _ite(s == 0, 1, s) with { s = int(seed); };
 
 //=============================== Tools ==================================================
@@ -142,8 +156,8 @@ _seeded(seed) = _ite(s == 0, 1, s) with { s = int(seed); };
 //--------------------------------------------------------------------------------------
 declare fastTanh author "Grame, after VibeOrgan by Pemace Electro";
 declare fastTanh license "GPL-3.0-only";
-fastTanh(x) = ma.signum(x) * _ite(a >= 12, 1, min(1, _ite(a <= 1, near, far))) with {
-  a = abs(x); z = a * a;
+fastTanh(x) = _clamp(_ite(z <= 1, near, far), -1, 1) with {
+  a = _clamp(x, -12, 12); z = a * a;
   near = a * ((0.00202020202020202 * z + 0.12121212121212122) * z + 1)
        / (((9.62000962000962e-05 * z + 0.020202020202020204) * z + 0.45454545454545453) * z + 1);
   far = a * ((((((1.264885555749117e-13 * z + 5.179706350792634e-10) * z + 3.2286836253274086e-07) * z
@@ -155,17 +169,32 @@ fastTanh(x) = ma.signum(x) * _ite(a >= 12, 1, min(1, _ite(a <= 1, near, far))) w
 //****************************** Internal: envelopes ******************************
 // A linear ADSR as the original's: stages 0 idle, 1 attack, 2 decay, 3 sustain, 4 release.
 // att and dec are increments per sample, rel the length of the release in samples.
-// Outputs: value, stage.
-_adsr(gate, att, dec, sus, rel) = tick ~ (_, _, _) : (_, _, !) with {
-  tick(v1, s1, st1) = v, stage, st with {
-    rise = gate > gate'; fall = gate < gate';
-    s0 = _ite(rise, 1, _ite(fall, 4, s1));
-    st = _ite(fall, v1 / rel, st1);
-    up = min(1, v1 + att); down = max(sus, v1 - dec); out = max(0, v1 - st);
-    v = _ite(s0 == 1, up, _ite(s0 == 2, down, _ite(s0 == 3, sus, _ite(s0 == 4, out, v1))));
-    stage = _ite(s0 == 1, 1 + (up >= 1), _ite(s0 == 2, 2 + (down <= sus), _ite(s0 == 4, 4 * (out > 0), s0)));
+// Outputs: value, stage. Nothing is computed in the stages 0 and 3, where the value holds.
+_adsr(gate, att, dec, sus, rel) = run ~ (!, _) with {
+  rise = gate > gate'; fall = gate < gate';
+  run(stage1) = (rise | fall | ((stage1 != 0) & (stage1 != 3)), rise, fall, att, dec, sus, rel) : ondemand(stages);
+  stages(rise, fall, att, dec, sus, rel) = tick ~ (_, _, _) : (_, _, !) with {
+    tick(v1, s1, st1) = v, stage, st with {
+      s0 = _ite(rise, 1, _ite(fall, 4, s1));
+      st = _ite(fall, v1 / rel, st1);
+      up = min(1, v1 + att); down = max(sus, v1 - dec); out = max(0, v1 - st);
+      v = _ite(s0 == 1, up, _ite(s0 == 2, down, _ite(s0 == 4, out, v1)));
+      stage = _ite(s0 == 1, 1 + (up >= 1), _ite(s0 == 2, 2 + (down <= sus), _ite(s0 == 4, 4 * (out > 0), s0)));
+    };
   };
 };
+
+// The tap of a bore, d samples (3 or more) after its input, times g: five-point Lagrange. The loop around it holds one
+// of the samples of delay. The place and the five weights are computed when a note starts.
+_boreTap(maxDelay, d, g) = k, b1 * b2 * b3 * b4 / 24 * g, (0 - u * b2 * b3 * b4 / 6 * g), u * b1 * b3 * b4 / 4 * g,
+    (0 - u * b1 * b2 * b4 / 6 * g), u * b1 * b2 * b3 / 24 * g with {
+  c = _clamp(d, 3, maxDelay - 5);
+  k = int(c) - 2;
+  u = c - k; b1 = u - 1; b2 = u - 2; b3 = u - 3; b4 = u - 4;
+};
+_boreTick(maxDelay, k, w0, w1, w2, w3, w4, x) = w0 * at(0) + w1 * at(1) + w2 * at(2) + w3 * at(3) + w4 * at(4)
+  with { at(i) = x @ (_bounded(maxDelay - 8, k) - 1 + i); };
+_bounded(top, n) = max(1, min(top, int(n)));
 
 //****************************** Internal: flue pipes, design ******************************
 //----------------------`(po.)flueOversampling`-----------------------------------------
@@ -238,11 +267,11 @@ _magnitude(w, b0, b1, b2, a1, a2) = sqrt(m(b0, b1, b2) / m(1, a1, a2)) with {
   m(x, y, z) = _sq(x + y * cos(w) + z * cos(2 * w)) + _sq(y * sin(w) + z * sin(2 * w));
 };
 
-// Everything a flue pipe computes from its parameters when a note starts. Two blocks: the
-// voice at the internal rate, and what follows at the sample rate.
+// Everything a flue pipe computes from its parameters when a note starts. In blocks:
+// the envelopes, the jet and the mouth, the bore, the filters at the internal rate, then what follows at the sample rate.
 _flueParameters = 37;
 _flueDesign = _named(_flueParameters, design) with {
-  design(l) = env, jet, filters, tail with {
+  design(l) = env, jet, tone, tap, filters, tail with {
     p(k) = _nth(l, k);
     f = p(0); boreMs = p(1); toneGain = p(2); toneLimit = p(3); chiffDb = p(4);
     pressure = p(5); jetRatio = p(6); jetOffset = p(7); lengthRatio = p(8); closed = p(9) > 0.5;
@@ -267,8 +296,7 @@ _flueDesign = _named(_flueParameters, design) with {
     cRel = max(1, _clamp(period * 2, 10, 50) * 0.001 * chiffRelease * rate);
     env = inc(_clamp(period * 2, 3, 30) * 0.001 * windAttack),
           (1 - windSustain) * inc(_clamp(period * 3, 5, 60) * 0.001 * windDecay), windSustain, wRel,
-          inc(_clamp(period * 1.5, 2, 20) * 0.001 * chiffAttack), (1 - steady) * inc(chiffTime), steady, cRel,
-          noise * excitationScale;
+          inc(_clamp(period * 1.5, 2, 20) * 0.001 * chiffAttack), (1 - steady) * inc(chiffTime), steady, cRel;
 
     // the jet, in units of the nominal foot pressure and jet velocity
     p0 = 750 * pressure;
@@ -295,15 +323,22 @@ _flueDesign = _named(_flueParameters, design) with {
     reach = max(16, pow(2, ceil(log(8 * tau * rate + 8) / log(2)))) - 5;  // longest delay of the jet
     toneCorner = tan(ma.PI * min(0.45, crossing));
     bore = boreMs * 0.001 * rate;
-    jet = crossing, amp, labiumOffset / 0.4, source, z, mass, 0.81 * mouthLoss, u0 / h / rate, foot, footStep,
-          reach, amp * p0 / 500 * 4 * mouthWidth, wallGain, radiation, radiationPole,
-          toneGain, toneLimit, tonePeriods * rate / sounding, toneCorner, bore,
+    rw = mass + radiation;                                   // what the speed of the mouth meets, but for its losses
+    jet = crossing, amp, labiumOffset / 0.4, source, z, rw, z + rw, _sq(z + rw), 4 * 0.81 * mouthLoss, u0 / h / rate,
+          radiation, radiationPole, foot, footStep, int(reach);
+    // the mouth tone: its drive, limit and length, then its high-pass (state variable)
+    toneA1 = 1 / (1 + toneCorner * (toneCorner + sqrt(2))); toneA2 = toneCorner * toneA1;
+    tone = toneGain / max(1e-30, toneLimit), toneLimit, tonePeriods * rate / sounding, toneA1, toneA2, toneCorner * toneA2;
+    // the bore: its walls and its end are in the gain of its tap
+    tap = _boreTap(_maxBore, bore, _ite(closed, wallGain, 0 - wallGain)),
           exp(0 - bore / (_clamp(6 / f, 0.012, 0.06) * rate)), 0.5 * rate / f;
 
     wallGain = _wallGain(f, diameter, taper, lengthRatio, 1 + closed);
     loss = _boreLoss(f, closed, r, wallGain, rate);
-    filters = _lowpass1(excCutoff, rate), loss, _highpass2(outputHighpass, rate), _lowpass1(radiationCutoff, rate),
-              par(k, 4, _decimator(k, 0.45 * ma.SR, rate, N > 1)), N;
+    scaled(g, b, a) = g * b, a;
+    filters = (noise * excitationScale, _lowpass1(excCutoff, rate) : scaled), loss,
+              (amp * p0 / 500 * 4 * mouthWidth, _highpass2(outputHighpass, rate) : \(g, b, a1, a2).(g * b, a1, a2)),
+              _lowpass1(radiationCutoff, rate), par(k, 4, _decimator(k, 0.45 * ma.SR, rate, N > 1)), N;
 
     // How long the pipe rings once its wind is cut (samples), and the fade that ends it.
     om = 2 * ma.PI * f / rate;
@@ -322,19 +357,23 @@ _flueDesign = _named(_flueParameters, design) with {
 
 //****************************** Internal: flue pipes, one step of the voice ******************************
 // Runs flueOversampling(f) times per sample. Inputs: the random seed, gate, the wind on the pipe (1: nominal),
-// closed, the share of the wave a hole at half length lets out, the turbulence of the jet, then the coefficients
+// the share of the wave a hole at half length lets out, the turbulence of the jet, then the coefficients
 // of _flueDesign. Outputs: the sound, after the anti-aliasing filter.
 _maxJet = 4096; _maxBore = 4096; _maxReedBore = 8192;
-_flueStep = _named(6 + 9 + 22 + 41, step) with {
+_flueVoice = 8 + 15 + 6 + 8 + 2 + 5 + 3 + 2 + 20 + 1;       // coefficients of the voice: N is the last one
+_flueStep = _named(5 + _flueVoice, step) with {
   step(l) = sound with {
     a(k) = _nth(l, k);
-    seed = a(0); gate = a(1); wind = a(2); closed = a(3); hole = a(4); turbulence = a(5);
-    e(k) = a(6 + k);
-    j(k) = a(15 + k);
-    crossing = j(0); amp = j(1); offset = j(2); sourceGain = j(3); z = j(4); mass = j(5); loss = j(6); band = j(7);
-    foot = j(8); footStep = j(9); reach = j(10); output = j(11); wallGain = j(12); radiation = j(13); radiationPole = j(14);
-    toneGain = j(15); toneLimit = j(16); toneLength = j(17); toneCorner = j(18); bore = j(19); damp = j(20); half = j(21);
-    sos(k) = _biquad(a(37 + k), a(38 + k), a(39 + k), a(40 + k), a(41 + k));
+    seed = a(0); gate = a(1); wind = a(2); hole = a(3); turbulence = a(4);
+    e(k) = a(5 + k);
+    j(k) = a(13 + k);
+    crossing = j(0); amp = j(1); offset = j(2); sourceGain = j(3); z = j(4); rw = j(5); zt = j(6); zt2 = j(7); loss4 = j(8); band = j(9);
+    radiation = j(10); radiationPole = j(11); foot = j(12); footStep = j(13); reach = j(14);
+    toneDrive = j(15); toneLimit = j(16); toneLength = j(17); toneA(k) = j(17 + k);
+    b(k) = a(34 + k);
+    damp = b(6); half = b(7);
+    c(k) = a(42 + k);
+    N = c(32);
 
     rise = gate > gate';
     adsrWind = _adsr(gate, e(0), e(1), e(2), e(3));
@@ -343,20 +382,21 @@ _flueStep = _named(6 + 9 + 22 + 41, step) with {
     chiff = _adsr(gate, e(4), e(5), e(6), e(7)) : _, !;
 
     // Two random numbers per step
-    state2 = \(s).(_xorshift(_xorshift(_ite(_first, int(seed), s)))) ~ _;
-    state1 = _xorshift(_ite(_first, int(seed), state2'));
-    noise1 = _bipolar(state1); noise2 = _bipolar(state2);
+    draws = twice ~ (!, _) with {
+      twice(s) = s1, _xorshift(s1) with { s1 = _xorshift(_ite(_first, int(seed), s)); };
+    };
+    noise1 = draws : _, ! : _bipolar; noise2 = draws : !, _ : _bipolar;
 
     // The foot fills through the toe hole and empties through the flue; the speed of the jet is the root of its
     // pressure. While the wind holds, one step covers footStep samples and the speed is a ramp.
-    foot1 = fill ~ (_, _) with {
+    foot1 = fill ~ (_, _, !, !) with {
       fill(left1, span1) = left - 1, block with {
         now = (left1 == 0) | (1 - held);
         width = _ite(held, max(1, int(span1)), 1);
         left = _ite(now, width, left1);
         block = (now, width, held, 1.5 * windEnv / max(0.05, e(2)) * wind, foot, footStep) : ondemand(orifices);
       };
-      orifices(width, held, chest, foot, footStep) = p, p1, width : \(p, p1, width).(_ite(held & (abs(p - p1) < 2e-4 * width), footStep, 1), p) with {
+      orifices(width, held, chest, foot, footStep) = _ite(held & (abs(p - p1) < 2e-4 * width), footStep, 1), p, sqrt(p) with {
         p = next ~ _; p1 = p';
         next(p1) = max(0, p1 + foot * width * flow / (1 + foot * width * slope)) with {
           gap = chest - p1; x = abs(gap) + 1e-4; q = p1 + 1e-4;
@@ -366,43 +406,45 @@ _flueStep = _named(6 + 9 + 22 + 41, step) with {
         };
       };
     };
-    left = (foot1 : _, !, !) + 1;
-    pressure = foot1 : !, !, _;
+    left = (foot1 : _, !, !, !) + 1;
+    pressure = foot1 : !, !, _, !;
     // the ramp of the speed, over the samples of the step
-    target = sqrt(pressure);
+    target = foot1 : !, !, !, _;
     u = ramp ~ (_, _) : _, ! with {
       ramp(u1, du1) = _ite(left > 1, u1 + du, target), du with { du = _ite(start, (target - u1) / left, du1); };
       start = (left' <= 1) | (1 - held);
     };
+    weak = min(u, 1);
 
-    breath = noise1 : sos(0) : *(e(8) * chiff * u);
+    breath = noise1 : _lowpassTick(c(0), c(1)) : *(chiff * u);
 
     // Convection: what left the flue reaches the lip after one crossing of the mouth, counted along the varying
     // speed of the jet. lag is the age of the newest sample older than that, between two of which t interpolates.
+    // It ages by 1, less 15 at most: four by four, then one by one; the phase only grows.
     phase = u * crossing : + ~ _;
-    past(n) = phase @ int(max(0, min(_maxJet - 1, n)));
+    past(n) = phase @ _aged(n);
+    _aged(n) = max(0, min(_maxJet - 1, n));
     lag = search ~ _ with {
-      search(l1) = min(l1 + 1 - _first, reach) : seq(i, 4, skip(2 ^ (3 - i)));
-      skip(s, l) = l - s * ((l - s >= 3) & (past(l - s) <= phase - 1));
+      search(l1) = min(l1 + 1 - _first, int(reach)) : skip(4) : skip(1);
+      skip(s, l) = l - s * sum(i, 3, (l - s * (i + 1) >= 3) & (past(l - s * (i + 1)) <= phase - 1));
     };
     p0 = past(lag); p1 = past(lag - 1);
     t = _ite(p1 > p0, _clamp((phase - 1 - p0) / _ite(p1 > p0, p1 - p0, 1), 0, 1), 0);
-    tm = t + 1; ta = t - 1; tb = t - 2;
-    // eta is one sample old already in the loop
-    convected(eta) = 0 - t * ta * tb / 6 * eAt(1) + tm * ta * tb / 2 * eAt(0) - tm * t * tb / 2 * eAt(-1) + tm * t * ta / 6 * eAt(-2)
-      with { eAt(i) = eta @ int(max(0, min(_maxJet - 1, lag + i - 1))) * (lag + i >= 1); };
+    ta = t - 1; tb = t - 2; under = ta * tb; over1 = (t + 1) * t;
+    // eta is one sample old already in the loop; before the start it is 0
+    convected(eta) = 0 - t * under * (1 / 6) * eAt(1) + (t + 1) * under * 0.5 * eAt(0) - over1 * tb * 0.5 * eAt(-1) + over1 * ta * (1 / 6) * eAt(-2)
+      with { eAt(i) = (eta @ _aged(lag + i - 1)) * (lag + i >= 1); };
 
     wc = band * u;
-    toneLeft = \(x).(_ite(rise, toneLength, max(0, x - 1))) ~ _;
-    toneFade = min(1, 2 * toneLeft / max(1e-9, toneLength)) * min(u, 1) * toneLimit * (toneLeft > 0);
+    follow = _whole(wc / (1 + wc));
 
-    // Mouth tone: a high-pass (state variable) of the flow split at the lip.
-    tone(split) = toneFade * _outOf((toneLeft > 0, split, rise, toneCorner, toneGain / max(1e-30, toneLimit)) : ondemand(whistle), 0);
-    whistle(split, rise, g, drive) = fastTanh(drive * (split : highpass)) with {
-      damping = sqrt(2);
-      a1 = 1 / (1 + g * (g + damping)); a2 = g * a1; a3 = g * a2;
+    // Mouth tone: a high-pass (state variable) of the flow split at the lip, limited; full during the first half of
+    // its length, then faded out.
+    toneLeft = \(x).(_ite(rise, toneLength, max(0, x - 1))) ~ _;
+    tone(split) = (toneLeft > 0) * _outOf((toneLeft > 0, split, rise, toneLeft, weak, toneDrive, toneLimit, toneLength, toneA(1), toneA(2), toneA(3)) : ondemand(whistle), 0);
+    whistle(split, rise, left, weak, drive, limit, length, a1, a2, a3) = fastTanh(drive * (split : highpass)) * limit * weak * min(1, 2 * left / max(1e-9, length)) with {
       highpass(x) = (x : tick ~ (_, _)) : !, !, _ with {
-        tick(s1, s2, x) = 2 * low - r1, 2 * base - r2, x - damping * low - base with {
+        tick(s1, s2, x) = 2 * low - r1, 2 * base - r2, x - sqrt(2) * low - base with {
           r1 = s1 * (1 - rise); r2 = s2 * (1 - rise);
           low = a1 * r1 + a2 * (x - r2);
           base = r2 + a2 * r1 + a3 * (x - r2);
@@ -410,49 +452,42 @@ _flueStep = _named(6 + 9 + 22 + 41, step) with {
       };
     };
 
-    // The tap of the bore: five-point Lagrange; the loop holds one of the samples of delay.
-    boreD = _clamp(bore, 3, _maxBore - 5);
-    boreK = int(boreD) - 2;
-    bu = boreD - boreK; b1 = bu - 1; b2 = bu - 2; b3 = bu - 3; b4 = bu - 4;
-    boreTap(x) = b1 * b2 * b3 * b4 / 24 * at(0) - bu * b2 * b3 * b4 / 6 * at(1) + bu * b1 * b3 * b4 / 4 * at(2)
-               - bu * b1 * b2 * b4 / 6 * at(3) + bu * b1 * b2 * b3 / 24 * at(4)
-      with { at(i) = x @ (boreK - 1 + i); };
-
     // A hole at half length: an anti-node for the odd modes, a node for the even ones.
-    halfK = int(min(_maxBore / 2 - 2, half));
-    drained(x) = (1 - hole) * x + hole * (x @ halfK + (half - halfK) * (x @ (halfK + 1) - x @ halfK));
+    drained(x) = _ite(hole > 0, _outOf((hole > 0, x, hole, half) : ondemand(drain), 0), x);
+    drain(x, hole, half) = (1 - hole) * x + hole * (x @ k + (half - k) * (x @ (k + 1) - x @ k)) with { k = _bounded(_maxBore / 2 - 2, half); };
     // When the note ends, the mouth without its jet damps the bore.
     ending = _ite(gate, 1, 1 - _clamp(1 - pressure * 5, 0, 1) * (1 - damp));
 
     loop = body ~ (_, _, _) with {
       body(boreIn, eta1, mouth1) = z * mouth + incoming, eta, mouth with {
-        follow = wc / (1 + wc);
-        jet = follow * convected(eta1) : + ~ *(1 - follow);
-        split = fastTanh(amp * jet - offset + breath);
+        jet = \(y).(y + follow * (convected(eta1) - y)) ~ _;
+        split = _whole(fastTanh(amp * jet - offset + breath));
         entering = u * (1 + split);
         source = sourceGain * (entering - entering');
-        returning = boreIn : boreTap : sos(5) : *(wallGain) : drained : *(ending);
-        incoming = _ite(closed, returning, 0 - returning);
+        incoming = boreIn : _boreTick(_maxBore, b(0), b(1), b(2), b(3), b(4), b(5)) : _biquad(c(2), c(3), c(4), c(5), c(6)) : drained : *(ending) : _whole;
         radiated1 = radiation * (mouth1 - mouth1') : + ~ *(radiationPole);
-        zt = z + mass + radiation;
-        drive = source - 2 * incoming + (mass + radiation) * mouth1 - radiationPole * radiated1;
-        mouth = 2 * drive / (zt + sqrt(zt * zt + 4 * loss * abs(drive)));
-        eta = mouth / max(u, 0.05) + tone(split) + turbulence * min(u, 1) * noise2;
+        drive = _whole(source - 2 * incoming + rw * mouth1 - radiationPole * radiated1);
+        mouth = _whole(2 * drive / (zt + sqrt(zt2 + loss4 * abs(drive))));
+        eta = mouth / max(u, 0.05) + tone(split) + turbulence * weak * noise2;
       };
     };
-    sound = (loop : !, !, _) * output : sos(10) : sos(15) : fastTanh : decimate;
-    decimate(x) = _ite(over, _outOf((over, x, par(k, 20, a(57 + k))) : ondemand(_eighth), 0), x);
-    over = a(77) > 1;
+    sound = (loop : !, !, _) : _highpassTick(c(7), c(8), c(9)) : _lowpassTick(c(10), c(11)) : fastTanh : decimate;
+    decimate(x) = _ite(over, _outOf((over, x, par(k, 20, c(12 + k))) : ondemand(_eighth), 0), x);
+    over = N > 1;
   };
 };
 
 //****************************** Internal: what follows the voice ******************************
-// Radiation: six resonances in parallel at the modes of the bore. Coefficients: for each b0, a1, a2, weight.
-_modes(f, reed, closed, r, taper, length, wallGain) = par(k, 6, mode(k + 1)) with {
+// Radiation: six resonances in parallel at the modes of the bore, added to the sound, and the whole normalised.
+// Coefficients: the share of the sound, then for each its gain, a1, a2.
+_modes(f, reed, closed, r, taper, length, wallGain) = 1 / total, par(k, 6, mode(k + 1)) with {
+  total = 1 + sum(k, 6, weight(k + 1));
+  weight(k) = mode0(k) : !, !, !, _;
+  mode(k) = mode0(k) : \(b, a1, a2, w).(b * w / total, a1, a2);
   outlet = r * taper;
   cone = min(1, abs(log(taper)) / log(5));
   end = 0.6 * outlet;                                        // a reed's end correction
-  mode(k) = b, a1, a2, w with {
+  mode0(k) = b, a1, a2, w with {
     center = _ite(reed, (1 - cone) * (2 * k - 1) * _soundSpeed / (4 * (length + end)) + cone * k * _soundSpeed / (2 * (length + end)),
                         f * _ite(closed, 2 * k - 1, k) * (1 + 0.035 * cone * (k - 1)));
     on = (center > 10) & (center < 0.44 * ma.SR);
@@ -465,8 +500,10 @@ _modes(f, reed, closed, r, taper, length, wallGain) = par(k, 6, mode(k + 1)) wit
     w = on * _ite(reed, 0.85, 0.25) * (0.5 + ka / (1 + ka)) / pow(k, 0.35);
   };
 };
-_radiate(l, x) = (x + sum(k, 6, c(k, 3) * _biquad(c(k, 0), 0, 0 - c(k, 0), c(k, 1), c(k, 2), x))) / (1 + sum(k, 6, c(k, 3)))
-  with { c(k, i) = _nth(l, 4 * k + i); };
+_radiate(l, x) = _nth(l, 0) * x + sum(k, 6, resonance(k)) with {
+  d = x - x'';
+  resonance(k) = \(y).(c(0) * d - c(1) * y - c(2) * y') ~ _ with { c(i) = _nth(l, 1 + 3 * k + i); };
+};
 
 // Voicing: the trims of the harmonics from the second (dB), faded towards the Nyquist frequency, then a formant
 // at a fixed frequency. Coefficients: for each b0, b2, a1, a2.
@@ -478,7 +515,7 @@ _formant(f, hz, slope, db, q) = _trim(center, _ite(hz > 0, db * above * above * 
   above = _clamp((center / f - 1.5) / 1.5, 0, 1);
 };
 _voice(n, l) = seq(k, n, bell(k)) with {
-  bell(k) = fi.tf22t(c(k, 0), c(k, 2), c(k, 1), c(k, 2), c(k, 3));
+  bell(k) = _bellTick(c(k, 0), c(k, 1), c(k, 2), c(k, 3));
   c(k, i) = _nth(l, 4 * k + i);
 };
 
@@ -502,22 +539,25 @@ _wander(seed, depth, rate) = 1 + depth * (from + (to - from) * t * t * (3 - 2 * 
 
 // Lifetime of a voice. Once the gate falls the pipe rings for tailMax samples at most, less when its output has been
 // silent for 10 ms after tailMin samples; fadeStep is the slope of the last fade-out. Outputs: gain, and 1 while the
-// pipe sounds.
-_life(gate, tailMin, tailMax, fadeStep, x) = tick ~ (_, _, _, _, _, _) : (!, !, !, _, !, _) : \(tail, edge).(edge, (gate | (tail > 0))) with {
+// pipe sounds. Nothing is computed while the gate holds, once the gain is 1.
+_life(gate, tailMin, tailMax, fadeStep, x) = run ~ (_, !) : \(edge, tail).(edge, gate | (tail > 0)) with {
+  fall = gate < gate';
+  run(edge1) = ((gate == 0) | (edge1 < 1), gate, fall, tailMin, tailMax, fadeStep, x) : ondemand(watch);
   quick = max(1, int(0.008 * ma.SR));
-  tick(age1, energy1, quiet1, tail1, fading1, edge1) = age, energy, quiet, max(0, tail - 1), fading, edge with {
-    fall = gate < gate';
-    listening = (1 - gate) * (_ite(fall, 0, fading1) == 0);
-    age = _ite(fall, 0, age1) + listening;
-    energy = _ite(listening, max(abs(x), _ite(fall, 1, energy1) * 0.995), energy1);
-    quiet = listening * _ite((age >= tailMin) & (energy < 1e-6), _ite(fall, 0, quiet1) + 1, 0);
-    end = quiet >= int(ma.SR / 100);
-    fading = _ite(fall, 0, fading1) | end;
-    tail0 = _ite(gate, 0, _ite(fall, tailMax, tail1));
-    tail = _ite(end, min(tail0, quick), tail0);
-    target = _ite(gate, 1, min(1, tail * fadeStep));
-    step = 1 / max(1, 0.002 * ma.SR);
-    edge = edge1 + _clamp(target - edge1, 0 - step, step);
+  watch(gate, fall, tailMin, tailMax, fadeStep, x) = tick ~ (_, _, _, _, _, _) : (!, !, !, _, !, _) : ro.cross(2) with {
+    tick(age1, energy1, quiet1, tail1, fading1, edge1) = age, energy, quiet, max(0, tail - 1), fading, edge with {
+      listening = (1 - gate) * (_ite(fall, 0, fading1) == 0);
+      age = _ite(fall, 0, age1) + listening;
+      energy = _ite(listening, max(abs(x), _ite(fall, 1, energy1) * 0.995), energy1);
+      quiet = listening * _ite((age >= tailMin) & (energy < 1e-6), _ite(fall, 0, quiet1) + 1, 0);
+      end = quiet >= int(ma.SR / 100);
+      fading = _ite(fall, 0, fading1) | end;
+      tail0 = _ite(gate, 0, _ite(fall, tailMax, tail1));
+      tail = _ite(end, min(tail0, quick), tail0);
+      target = _ite(gate, 1, min(1, tail * fadeStep));
+      step = 1 / max(1, 0.002 * ma.SR);
+      edge = edge1 + _clamp(target - edge1, 0 - step, step);
+    };
   };
 };
 
@@ -571,9 +611,9 @@ fluePipe(v, f, seed, gate, wind) = voice * v.outputLevel * level : body : \(y).(
     v.chiff_periods, v.jet_height, v.cut_up, v.labium_offset, v.jet_convection, v.jet_growth, v.foot_pressure_rise,
     v.mouth_loss, v.mouth_width, v.mouth_tone_periods, v.cut_up_slope, v.speaking_mode;
   d(k) = _outOf((rise, parameters) : ondemand(_flueDesign), k);
-  N = d(71);
+  N = d(_flueVoice - 1);
   w = _pipeWind(v, seed, wind);
-  voice = (N, seed, gate, w, v.closed > 0.5, v.node_hole, 0.05 * v.turbulence, par(k, 72, d(k))) : ondemand(_flueStep);
+  voice = (N, seed, gate, w, v.node_hole, 0.05 * v.turbulence, par(k, _flueVoice, d(k))) : ondemand(_flueStep);
   // the level follows the wind as wind^0.7 besides the jet's own response
   deviation = _clamp(w - 1, -0.5, 0.5);
   level = 1 + 0.7 * deviation - 0.105 * deviation * deviation;
@@ -583,8 +623,8 @@ fluePipe(v, f, seed, gate, wind) = voice * v.outputLevel * level : body : \(y).(
       (_named(11, \(l).(par(i, 7, _trim((i + 2) * f, _nth(l, i), 5 * (i + 2))), _formant(f, _nth(l, 7), _nth(l, 8), _nth(l, 9), _nth(l, 10)))))
     with { wallGain = _wallGain(f, diameter, taper, lengthRatio, 1 + (closed > 0.5)); };
   s(k) = _outOf((rise, shapeIn) : ondemand(shape), k);
-  body = _radiate(par(k, 24, s(k))) : _voice(8, par(k, 32, s(24 + k)));
-  life = _life(gate, d(72), d(73), d(74));
+  body = _radiate(par(k, 19, s(k))) : _voice(8, par(k, 32, s(19 + k)));
+  life = _life(gate, d(_flueVoice), d(_flueVoice + 1), d(_flueVoice + 2));
 };
 
 //****************************** Internal: reed pipes ******************************
@@ -600,12 +640,13 @@ _reedDesign = _named(_reedParameters, design) with {
     rf = f * ratio * pow(2, cents / 1200);
     substeps = max(4, ceil(2 * ma.PI * rf / rate * sqrt(1 + contact + 12 * stiffness) / 0.12));
     smooth(hz) = 1 - exp(-2 * ma.PI * hz / rate);
+    lossA = smooth(min(0.45 * rate, f * lossRatio));
     release = 1 / max(1, rate * _clamp(windRelease, 0.001, 1));
     wallGain = _wallGain(f, diameter, taper, lengthRatio, 1);
-    coefs = substeps, 2 * ma.PI * rf / (substeps * rate), smooth(min(0.45 * rate, f * lossRatio)),
+    coefs = substeps, 2 * ma.PI * rf / (substeps * rate), lossA,
       smooth(min(0.45 * rate, radiationCutoff)), smooth(min(12, 0.25 * f)), 1 - exp(-1 / (rate * windAttack)),
-      1 - exp(-1 / (rate * max(0.001, windRelease / 5))), release, 1 / max(1, 0.003 * rate), boreMs * 0.001 * rate,
-      reflection * wallGain, par(k, 4, _decimator(k, 0.45 * ma.SR, rate, 1)), ceil(1 / release / _reedOversampling);
+      1 - exp(-1 / (rate * max(0.001, windRelease / 5))), release, 1 / max(1, 0.003 * rate), reflection * wallGain,
+      _boreTap(_maxReedBore, boreMs * 0.001 * rate, lossA), par(k, 4, _decimator(k, 0.45 * ma.SR, rate, 1)), ceil(1 / release / _reedOversampling);
     length = max(0.001, _soundSpeed * lengthRatio / (2 * f));
     r = _radius(diameter);
     tail = _ite(formantHz > 0, 0, (trim(5) + trim(6)) / 2);   // H9 to H16, without a formant
@@ -615,7 +656,8 @@ _reedDesign = _named(_reedParameters, design) with {
 };
 
 // One step of a reed, _reedOversampling times per sample.
-_reedStep = _named(16 + 31, step) with {
+_reedVoice = 10 + 6 + 20;                          // coefficients of the voice
+_reedStep = _named(16 + _reedVoice, step) with {
   step(l) = sound with {
     a(k) = _nth(l, k);
     seed = a(0); gate = a(1); wind = a(2); pressure = a(3); outputLevel = a(4);
@@ -623,31 +665,26 @@ _reedStep = _named(16 + 31, step) with {
     coupling = a(11); flowGain = a(12); noiseLevel = a(13); directMix = a(14); curvature = a(15);
     c(k) = a(16 + k);
     substeps = c(0); h = c(1); lossA = c(2); radA = c(3); dcA = c(4); windOn = c(5); windOff = c(6);
-    releaseStep = c(7); attackStep = c(8); bore = c(9); reflection = c(10);
-    sos(k) = _biquad(c(11 + 5 * k), c(12 + 5 * k), c(13 + 5 * k), c(14 + 5 * k), c(15 + 5 * k));
+    releaseStep = c(7); attackStep = c(8); reflection = c(9);
+    boreTap = _boreTick(_maxReedBore, c(10), c(11), c(12), c(13), c(14), c(15));   // times lossA
+    sos(k) = _biquad(c(16 + 5 * k), c(17 + 5 * k), c(18 + 5 * k), c(19 + 5 * k), c(20 + 5 * k));
     noise = _bipolar(\(s).(_xorshift(_ite(_first, int(seed), s))) ~ _);
 
     env = \(e).(_ite(gate, min(1, e + attackStep), max(0, e - releaseStep))) ~ _;
     clean = env > 0;                                    // the state is cleared once the note has ended
     supply = \(w).(clean * (w + _ite(gate, windOn, windOff) * (_ite(gate, pressure * wind, 0) - w))) ~ _;
 
-    boreD = _clamp(bore, 3, _maxReedBore - 5);
-    boreK = int(boreD) - 2;
-    bu = boreD - boreK; b1 = bu - 1; b2 = bu - 2; b3 = bu - 3; b4 = bu - 4;
-    boreTap(x) = b1 * b2 * b3 * b4 / 24 * at(0) - bu * b2 * b3 * b4 / 6 * at(1) + bu * b1 * b3 * b4 / 4 * at(2)
-               - bu * b1 * b2 * b4 / 6 * at(3) + bu * b1 * b2 * b3 / 24 * at(4)
-      with { at(i) = x @ (boreK - 1 + i); };
-
-    loop = body ~ _ with {
-      body(boreIn) = clean * (source + reflection * lp), source, lp with {
-        lp = clean * lossA * boreTap(boreIn) : + ~ *(clean * (1 - lossA));
+    // dc belongs to this loop, not to one of its own: the tongue would be computed once in each.
+    loop = body ~ (_, _, !, !) with {
+      body(boreIn, dc1) = clean * (source + reflection * lp), dc, source, lp with {
+        lp = \(y).(clean * (boreTap(boreIn) + (1 - lossA) * y)) ~ _;
         ac = fastTanh(lp);
         x = (substeps, clean, h, damping, aeroGain * supply, stiffness, (0.06 + 0.04 * curvature) * supply - coupling * ac + noise * noiseLevel * supply,
              gap, contact, contactDamping) : ondemand(tongue);
         opening0 = max(0, gap - x);
         opening = opening0 * (1 + 0.12 * (curvature - 0.5) * min(1, opening0));
         flow = flowGain * opening * sqrt(max(0, supply - coupling * ac)) + noiseLevel * noise * supply * min(1, opening);
-        dc = clean * dcA * flow : + ~ *(clean * (1 - dcA));
+        dc = clean * (dc1 + dcA * (flow - dc1));
         source = flow - dc;
       };
     };
@@ -662,8 +699,8 @@ _reedStep = _named(16 + 31, step) with {
         x = x1 + h * v;
       };
     };
-    source = loop : !, _, !; lp = loop : !, !, _;
-    radiated = clean * radA * (directMix * source + (1 - directMix) * lp) : + ~ *(clean * (1 - radA));
+    source = loop : !, !, _, !; lp = loop : !, !, !, _;
+    radiated = \(y).(clean * (y + radA * (lp + directMix * (source - lp) - y))) ~ _;
     sound = outputLevel * fastTanh(radiated) * env * env * (3 - 2 * env) : seq(k, 4, sos(k));
   };
 };
@@ -704,9 +741,9 @@ reedPipe(v, f, seed, gate, wind) = voice : body : \(y).(y, life(y)) : \(y, edge,
   d(k) = _outOf((rise, parameters) : ondemand(_reedDesign), k);
   w = _pipeWind(v, seed, wind);
   voice = (_reedOversampling, seed, gate, w, v.pressure, v.outputLevel, v.reedDamping, v.aeroGain, v.reedGap, v.reedStiffness, v.contactStiffness,
-     v.contactDamping, v.coupling, v.flowGain, v.noiseLevel, v.directMix, v.reedCurvature, par(k, 31, d(k))) : ondemand(_reedStep);
-  body = _radiate(par(k, 24, d(32 + k))) : _voice(15, par(k, 60, d(56 + k))) : _voice(1, par(k, 4, _outOf((rise, f, _formantOf(v)) : ondemand(_formant), k)));
-  life = _life(gate, d(31), d(31) + int(0.3 * ma.SR), 1 / max(1, 0.008 * ma.SR));
+     v.contactDamping, v.coupling, v.flowGain, v.noiseLevel, v.directMix, v.reedCurvature, par(k, _reedVoice, d(k))) : ondemand(_reedStep);
+  body = _radiate(par(k, 19, d(_reedVoice + 1 + k))) : _voice(15, par(k, 60, d(_reedVoice + 20 + k))) : _voice(1, par(k, 4, _outOf((rise, f, _formantOf(v)) : ondemand(_formant), k)));
+  life = _life(gate, d(_reedVoice), d(_reedVoice) + int(0.3 * ma.SR), 1 / max(1, 0.008 * ma.SR));
 };
 
 //----------------------`(po.)stopPipe`-------------------------------------------------
@@ -1145,19 +1182,24 @@ earlyScatter(c, meanFreePath) = seq(k, 5, _allpass(int(max(1, rint(_nth(ms(c), k
 };
 
 // A gain, then seven low shelves between the octave bands from 63 Hz to 8 kHz (dB).
-_bandFilter(l) = *(_part(l, 0)) : seq(j, 7, _shelf(62.5 * sqrt(2) * 2 ^ j, _part(l, j + 1)));
-_shelf(f, db) = fi.tf22t(a * ((a + 1) - (a - 1) * c + q) / a0, 2 * a * ((a - 1) - (a + 1) * c) / a0, a * ((a + 1) - (a - 1) * c - q) / a0,
+_bandFilter(gain, l) = *(gain * _part(l, 0)) : seq(j, 7, _shelf(62.5 * sqrt(2) * 2 ^ j, _part(l, j + 1)));
+_shelf(f, db) = _biquad(a * ((a + 1) - (a - 1) * c + q) / a0, 2 * a * ((a - 1) - (a + 1) * c) / a0, a * ((a + 1) - (a - 1) * c - q) / a0,
                          -2 * ((a - 1) + (a + 1) * c) / a0, ((a + 1) + (a - 1) * c - q) / a0) with {
   a = 10 ^ (db / 40); w = 2 * ma.PI * f / _churchRate; c = cos(w); q = 2 * sqrt(a) * sin(w) * sqrt(0.5);
   a0 = (a + 1) + (a - 1) * c + q;
 };
 
+// ro.hadamard in steps of two stages, each a value of its own: the compiler would write each output as a sum of n terms.
+_hadamard(2) = ro.butterfly(2);
+_hadamard(4) = ro.hadamard(4);
+_hadamard(n) = ro.butterfly(n) : (ro.butterfly(n / 2), ro.butterfly(n / 2)) : par(i, n, _whole) : par(i, 4, _hadamard(n / 4));
+
 // A feedback delay network of 32 lines around a Hadamard matrix; network k of the church r. 32 inputs, one per line,
 // 2 outputs.
-_lateNetwork(r, k) = loop : par(l, 32, !), _, _ : par(c, 2, _bandFilter(r.output(k))) with {
+_lateNetwork(r, k) = loop : par(l, 32, !), _, _ : par(c, 2, _bandFilter(1, r.output(k))) with {
   loop = ((lines, si.bus(32)) <: (si.bus(64) :> si.bus(32)), ba.selector(5, 64), ba.selector(26, 64)) ~ si.bus(32);
-  lines = par(l, 32, line(r.line(k, l))) : ro.hadamard(32) : par(l, 32, *(1 / sqrt(32)));
-  line(t) = @(_part(t, 0) - 1) : _allpass(_part(t, 1), 0.3) : _bandFilter(par(j, 8, _part(t, j + 3))) : *(_part(t, 2));
+  lines = par(l, 32, line(r.line(k, l))) : _hadamard(32);
+  line(t) = @(_part(t, 0) - 1) : _allpass(_part(t, 1), 0.3) : _bandFilter(_part(t, 2) / sqrt(32), par(j, 8, _part(t, j + 3)));
 };
 
 //----------------------`(po.)lateField`------------------------------------------------
@@ -1194,7 +1236,7 @@ lateField(r) = (par(z, r.zones, par(e, 2, *(sqrt(0.5)))) <: (diffuse <: par(k, r
   inject(k) = par(z, r.zones, par(e, 2, _ <: par(l, 32, *(_part(r.entry(k, z, e), l))))) :> si.bus(32);
   // before the network has built its echoes: pulses of random place and sign
   sides = si.bus(2 * r.zones) :> _, _;
-  dense(a, b) = par(c, 2, sum(i, r.pulses(c), pulse(r.pulse(c, i))) : _bandFilter(r.output(0))) with {
+  dense(a, b) = par(c, 2, sum(i, r.pulses(c), pulse(r.pulse(c, i))) : _bandFilter(1, r.output(0))) with {
     pulse(p) = _part(p, 1) * (_ends(_part(p, 2)) @ _part(p, 0));
     _ends(0) = a; _ends(1) = b;
   };

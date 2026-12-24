@@ -65,9 +65,11 @@ $(VOICES:%=generated/%_dsp.h): generated/%_dsp.h: dsp/%.dsp $(LIB) plugin/faust-
 	@mkdir -p generated
 	$(CPP) -double -cn $*_dsp $< -o $@
 
+# -ss 3 puts the 32 lines of the networks side by side, which clang's SLP vectorizer turns into vectors (a fifth less
+# time); the wasm of the page has no vectors and is faster without.
 $(NN:%=generated/church_%_dsp.h): generated/church_%_dsp.h: dsp/church_%.dsp $(LIB) plugin/faust-class.cpp
 	@mkdir -p generated
-	$(CPP) -single -cn church_$*_dsp $< -o $@
+	$(CPP) -single -ss 3 -cn church_$*_dsp $< -o $@
 
 $(NN:%=generated/church_%.cpp): generated/church_%.cpp: Makefile
 	@mkdir -p generated

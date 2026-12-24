@@ -60,10 +60,6 @@ add_library(organ_dsp STATIC ${CHURCHES} Churches.cpp Temperaments.cpp "${ROOT}/
 target_compile_features(organ_dsp PUBLIC cxx_std_20)
 set_target_properties(organ_dsp PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_include_directories(organ_dsp PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}" "${IPLUG2_DIR}/Dependencies/Extras" ${FAUST_INCLUDE_DIR})
-# Clang's SLP vectorizer makes the recursive code of the churches and of the pipes slower.
-if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-  target_compile_options(organ_dsp PUBLIC $<$<COMPILE_LANGUAGE:CXX>:-fno-slp-vectorize>)
-endif()
 
 if(MSVC)
   target_compile_options(organ_dsp PUBLIC $<$<COMPILE_LANGUAGE:C,CXX>:/utf-8> $<$<COMPILE_LANGUAGE:C,CXX>:/bigobj>)
