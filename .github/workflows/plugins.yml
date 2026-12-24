@@ -31,8 +31,9 @@ env:
 jobs:
   export:
     name: C++ (faust-rs)
-    # macOS, as on the developer's machine: the constants that faust-rs folds depend on the mathematical library of the system
-    runs-on: macos-latest
+    # Linux: the macOS machines of GitHub are scarce, one job waits for them. The constants that faust-rs folds may differ
+    # from those of a Mac in their last digit, that of the mathematical library of the system.
+    runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
