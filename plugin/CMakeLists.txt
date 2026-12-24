@@ -6,6 +6,7 @@ if(APPLE)
   enable_language(OBJC OBJCXX)
 endif()
 
+set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)   # static, as iPlug2 asks
 set(ROOT "${CMAKE_CURRENT_SOURCE_DIR}/..")
 set(IPLUG2_DIR "${ROOT}/build/iPlug2" CACHE PATH "iPlug2 checkout, with its VST3 and CLAP SDKs")
 if(NOT EXISTS "${IPLUG2_DIR}/iPlug2.cmake")
@@ -39,8 +40,16 @@ endforeach()
 foreach(file resource.h main.rc main.rc_mac_dlg main.rc_mac_menu)
   file(READ "${TEMPLATE}/${file}" text)
   string(REPLACE "IPlugInstrument" "FaustVibeOrgan" text "${text}")
+  string(REPLACE "AcmeInc" "Grame" text "${text}")
+  string(REPLACE "Copyright 2020 Acme Inc" "GPL-3.0, after VibeOrgan by Pemace Electro" text "${text}")
+  string(REPLACE "\"0.0.1\"" "\"${PROJECT_VERSION}\"" text "${text}")
+  string(REPLACE "VERSION 0,0,1,0" "VERSION ${PROJECT_VERSION_MAJOR},${PROJECT_VERSION_MINOR},${PROJECT_VERSION_PATCH},0" text "${text}")
   file(CONFIGURE OUTPUT "${RESOURCES}/${file}" CONTENT "${text}" @ONLY)
 endforeach()
+
+# On Windows main.rc puts the font and the icon in the binaries.
+configure_file("${TEMPLATE}/IPlugInstrument.ico" "${RESOURCES}/FaustVibeOrgan.ico" COPYONLY)
+configure_file("${TEMPLATE}/fonts/Roboto-Regular.ttf" "${RESOURCES}/fonts/Roboto-Regular.ttf" COPYONLY)
 
 file(GLOB CHURCHES "${ROOT}/generated/church_*.cpp")
 list(LENGTH CHURCHES count)
@@ -54,6 +63,11 @@ target_include_directories(organ_dsp PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}" "${IPL
 # Clang's SLP vectorizer makes the recursive code of the churches and of the pipes slower.
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   target_compile_options(organ_dsp PUBLIC $<$<COMPILE_LANGUAGE:CXX>:-fno-slp-vectorize>)
+endif()
+
+if(MSVC)
+  target_compile_options(organ_dsp PUBLIC $<$<COMPILE_LANGUAGE:C,CXX>:/utf-8> $<$<COMPILE_LANGUAGE:C,CXX>:/bigobj>)
+  target_compile_definitions(organ_dsp PUBLIC NOMINMAX _USE_MATH_DEFINES)
 endif()
 
 iplug_add_plugin(FaustVibeOrgan
