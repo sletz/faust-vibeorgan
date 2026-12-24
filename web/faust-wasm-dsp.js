@@ -1,4 +1,4 @@
-// WASM loader of faust-violin, faust-ceezy, faust-aether and faust-coopiano, with clear().
+// WASM loader of faust-violin, faust-ceezy, faust-aether and faust-coopiano, with clear() and voices.
 // Exposes the Faust contract (memory, JSON offsets, compute) without browser
 // dependencies, for use in both AudioWorklet and Node.
 
@@ -66,8 +66,9 @@ export function controlKey(address) {
 // Align pointer tables to 4 bytes and samples to 4 or 8 bytes.
 const align = (value, alignment) => Math.ceil(value / alignment) * alignment;
 /**
- * One Faust instance and its private memory. The DSP starts at address 0;
- * json.size reserves its full state, followed by two 32-bit pointer tables
+ * One WebAssembly instance and its private memory, with one Faust DSP or several
+ * voices of it, one after the other from address 0: browsers refuse a hundred
+ * memories. json.size reserves the state of each; the last is followed by two 32-bit pointer tables
  * (inputs, outputs), then aligned audio buffers for each channel.
  * Widget index values are byte offsets into this state.
  */
@@ -76,8 +77,9 @@ export class FaustWasmDsp {
    * @param {{module: WebAssembly.Module, json: Object}} compiled WASM and metadata.
    * @param {number} sampleRate Sample rate passed to init.
    * @param {number} blockSize Maximum buffer capacity in frames.
+   * @param {number} voices DSPs in the memory; they share the audio buffers.
    */
-  constructor(compiled, sampleRate, blockSize) {
+  constructor(compiled, sampleRate, blockSize, voices = 1) {
     const { module, json } = compiled;
     this.json = json;
     this.blockSize = blockSize;
@@ -96,7 +98,8 @@ export class FaustWasmDsp {
     this.outputs = this.exports.getNumOutputs(0);
     // Place tables and buffers after the DSP state so compute cannot overwrite
     // controls or internal delay lines.
-    this.inputsPtr = align(Number(json.size), 4);
+    this.stride = align(Number(json.size), 16);
+    this.inputsPtr = voices * this.stride;
     this.outputsPtr = this.inputsPtr + this.inputs * 4;
     let cursor = align(this.outputsPtr + this.outputs * 4, bytes);
     const channels = [];
@@ -117,15 +120,19 @@ export class FaustWasmDsp {
     });
     const Heap = this.double ? Float64Array : Float32Array;
     this.channelViews = channels.map((ptr) => new Heap(memory.buffer, ptr, blockSize));
-    // Initialize the instance at address zero, including its oscillator tables.
+    this.voices = voices;
+    this.init(sampleRate);
     // Subsequent setParamValue calls use the offsets from the accompanying JSON.
-    this.exports.init(0, sampleRate);
     this.controls = new Map();
     for (const item of uiItems(json.ui)) {
       if (item.address !== undefined && Number.isInteger(item.index)) {
         this.controls.set(controlKey(item.address), item.index);
       }
     }
+  }
+  /** Initializes every voice, its tables, its controls and its state. */
+  init(sampleRate) {
+    for (let v = 0; v < this.voices; v += 1) this.exports.init(v * this.stride, sampleRate);
   }
   /**
    * Write a recognized control. Ignoring missing keys allows broadcasting
@@ -160,12 +167,12 @@ export class FaustWasmDsp {
     this.stateView.set(state);
   }
   /** Clears the state of the DSP; its controls keep their values. */
-  clear() {
-    this.exports.instanceClear(0);
+  clear(voice = 0) {
+    this.exports.instanceClear(voice * this.stride);
   }
   // Reuse preallocated tables and buffers; frames must not exceed blockSize.
   // The first argument of exported functions is the DSP pointer.
-  compute(frames) {
-    this.exports.compute(0, frames, this.inputsPtr, this.outputsPtr);
+  compute(frames, voice = 0) {
+    this.exports.compute(voice * this.stride, frames, this.inputsPtr, this.outputsPtr);
   }
 }

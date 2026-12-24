@@ -6,7 +6,7 @@ import { temperaments } from "./temperaments.js";
 
 const ORGANS = [["01-central-german-baroque", "Central German Baroque, 1740"], ["02-french-symphonic", "French Symphonic, 1880"],
   ["03-french-classical", "French Classical, 1750"], ["04-north-german-baroque", "North German Baroque, 1690"], ["05-french-romantic", "French Romantic, 1850"],
-  ["06-german-romantic", "German Romantic, 1880"], ["07-italian-renaissance", "Italian Renaissance, 1560"], ["08-iberian-baroque", "Iberian Baroque, 1750"],
+  ["06-german-romantic", "German Romantic, 1890"], ["07-italian-renaissance", "Italian Renaissance, 1600"], ["08-iberian-baroque", "Iberian Baroque, 1750"],
   ["09-english-romantic", "English Romantic, 1900"], ["10-french-neoclassical", "French Neoclassical, 1960"]];
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };

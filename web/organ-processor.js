@@ -1,16 +1,28 @@
 // AudioWorklet of the page: OrganEngine in the audio thread, one node per instrument.
-import { OrganEngine } from "./organ-engine.js";
+import { OrganEngine, Program, SAMPLE_RATE } from "./organ-engine.js";
+
+// The next instrument takes the WebAssembly memories of the last: a browser gives some hundred of them, and is slow to
+// take them back. So one node plays at a time.
+const programs = new Map();
+let playing = null;
+function make(compiled, block, voices) {
+  const key = `${compiled.json.filename} ${voices}`, program = programs.get(key);
+  if (program) program.init(SAMPLE_RATE);
+  else programs.set(key, new Program(compiled, block, voices));
+  return programs.get(key);
+}
 
 registerProcessor("vibeorgan", class extends AudioWorkletProcessor {
   constructor({ processorOptions: o }) {
     super();
-    this.organ = new OrganEngine(o.compiled, o.bank, { capacity: o.capacity });
-    this.alive = true;
+    this.organ = new OrganEngine(o.compiled, o.bank, { capacity: o.capacity, make });
+    playing = this;
     this.wait = 0;
     this.score = null;
     this.port.onmessage = ({ data }) => {
       for (const [name, ...args] of data) {
-        if (name === "stop") this.alive = false;
+        if (playing !== this) return;
+        if (name === "stop") playing = null;
         else if (name === "demo") this.demo(args[0]);
         else this.organ[name](...args);
       }
@@ -26,7 +38,7 @@ registerProcessor("vibeorgan", class extends AudioWorkletProcessor {
     this.score = { events, next: 0, time: 0 };
   }
   process(_, [out]) {
-    if (!this.alive) return false;
+    if (playing !== this) return false;
     const n = out[0].length, s = this.score;
     if (s) {
       while (s.next < s.events.length && s.events[s.next][0] <= s.time) {

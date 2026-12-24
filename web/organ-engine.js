@@ -10,10 +10,10 @@ const MAX_DIVISIONS = 5;
 const at = (x, i) => (Array.isArray(x) ? x[i] : x);
 const fraction = (db) => (2 / Math.PI) * Math.atan(10 ** (db / 20));
 
-/** A Faust instance whose controls are found by the end of their address. */
-class Program extends FaustWasmDsp {
-  constructor(compiled, block) {
-    super(compiled, SAMPLE_RATE, block);
+/** A Faust program, or several voices of it, whose controls are found by the end of their address. */
+export class Program extends FaustWasmDsp {
+  constructor(compiled, block, voices) {
+    super(compiled, SAMPLE_RATE, block, voices);
     this.names = new Map();
     for (const [key, index] of this.controls) {
       const parts = key.split("/");
@@ -26,17 +26,18 @@ class Program extends FaustWasmDsp {
     if (index === undefined) throw new Error(`no control ${name}`);
     return index;
   }
-  write(index, value) { this.exports.setParamValue(0, index, value); }
-  read(index) { return this.exports.getParamValue(0, index); }
+  write(index, value, voice = 0) { this.exports.setParamValue(voice * this.stride, index, value); }
+  read(index, voice = 0) { return this.exports.getParamValue(voice * this.stride, index); }
 }
 
 export class OrganEngine {
   /**
    * @param {{flue, reed, wind, church}} compiled {module, json} of each program
    * @param {Object} bank an instrument
-   * @param {{capacity?: number, block?: number}} options capacity: the pipes that may sound together, in flue voices
+   * @param {{capacity?: number, block?: number, make?: Function}} options capacity: the pipes that may sound together,
+   *   in flue voices; make: gives the Program of a compiled program, freshly initialized
    */
-  constructor(compiled, bank, { capacity = 64, block = 128 } = {}) {
+  constructor(compiled, bank, { capacity = 64, block = 128, make = (...args) => new Program(...args) } = {}) {
     this.block = block;
     this.capacity = capacity;
     this.divisions = bank.divisions;
@@ -46,10 +47,9 @@ export class OrganEngine {
     this.ratio = new Float64Array(12).fill(1);
     const count = [Math.max(1, Math.floor(capacity)), Math.max(1, Math.floor(capacity / REED_COST))];
     this.pools = [compiled.flue, compiled.reed].map((c, k) => {
-      const voices = Array.from({ length: count[k] }, () => new Program(c, block));
-      const [v] = voices, common = {};
-      for (const name of ["freq", "gain", "gate", "seed", "pan", "alive", "bore"]) common[name] = v.index(name);
-      return { voices, free: voices.map((_, i) => count[k] - 1 - i), common };
+      const program = make(c, block, count[k]), common = {};
+      for (const name of ["freq", "gain", "gate", "seed", "pan", "alive", "bore"]) common[name] = program.index(name);
+      return { program, free: Array.from({ length: count[k] }, (_, i) => count[k] - 1 - i), common };
     });
     this.load = 0; // of the voices in use, in flue voices
     this.active = [];
@@ -61,7 +61,7 @@ export class OrganEngine {
     this.couplers = this.divisions.map((_, a) => this.divisions.map((_, b) => a === b));
     for (const [a, b] of bank.couplers) this.couplers[a][b] = true;
 
-    this.wind = new Program(compiled.wind, block);
+    this.wind = make(compiled.wind, block, 1);
     this.aperture = new Float64Array(MAX_DIVISIONS);
     this.pressure = new Float64Array(MAX_DIVISIONS).fill(1);
     this.reservoirOf = [];
@@ -77,7 +77,7 @@ export class OrganEngine {
       for (const [n, value] of Object.entries(r.bellows)) this.wind.write(this.wind.index(box + n), value);
     }
 
-    this.church = new Program(compiled.church, block);
+    this.church = make(compiled.church, block, 1);
     if (this.church.inputs !== 2 * this.zones.length) throw new Error("the church is not that of the instrument");
     this.room = ["Wet", "Direct", "Early", "Late", "Volume"].map((n) => this.church.index(n));
     this.expression = this.zones.map(() => ({ gain: 1, target: 1 }));
@@ -93,7 +93,7 @@ export class OrganEngine {
         const v = bank.voices[r.voice], i = note - r.low, reed = v.type === "reed" ? 1 : 0;
         const gain = at(r.gain, i);
         if (gain === 0) continue;
-        const program = this.pools[reed].voices[0], settings = [];
+        const program = this.pools[reed].program, settings = [];
         for (const [key, value] of Object.entries(v)) if (key !== "type" && key !== "low") settings.push([program.index(key), at(value, note - v.low)]);
         if (!reed) for (const key of ["tone_gain", "tone_limit", "chiff_db"]) settings.push([program.index(key), at(r[key], i)]);
         const area = Math.PI * at(v.boreDiameter, note - v.low) ** 2 * 2.5e-3;
@@ -142,7 +142,7 @@ export class OrganEngine {
       this.aperture[r] = Math.max(0, this.aperture[r] + (want ? p.aperture : -p.aperture));
     }
   }
-  set(p, name, value) { const pool = this.pools[p.reed]; pool.voices[p.voice].write(pool.common[name], value); }
+  set(p, name, value) { const pool = this.pools[p.reed]; pool.program.write(pool.common[name], value, p.voice); }
   cost(p) { return p.reed ? REED_COST : 1; }
   release(p) {
     this.pools[p.reed].free.push(p.voice);
@@ -163,14 +163,14 @@ export class OrganEngine {
     }
     p.voice = pool.free.pop();
     this.load += this.cost(p);
-    const voice = pool.voices[p.voice], r = this.ratio[p.note % 12];
-    for (const [index, value] of p.settings) voice.write(index, value);
+    const r = this.ratio[p.note % 12];
+    for (const [index, value] of p.settings) pool.program.write(index, value, p.voice);
     this.set(p, "bore", p.bore / r);
     this.set(p, "freq", p.freq * r);
     this.set(p, "gain", p.gain);
     this.set(p, "seed", p.seed);
     this.set(p, "pan", this.angle(p));
-    voice.clear();
+    pool.program.clear(p.voice);
     p.seed = (Math.imul(p.seed, 747796405) + (2891336453 | 0)) | 0; // another noise next time
     this.active.push(id);
     return true;
@@ -191,9 +191,9 @@ export class OrganEngine {
     const { church } = this;
     for (let c = 0; c < church.inputs; c += 1) church.input(c).fill(0, 0, n);
     for (const id of this.active) {
-      const p = this.pipes[id], voice = this.pools[p.reed].voices[p.voice], blow = this.wind.output(p.division), to = voice.input(0);
+      const p = this.pipes[id], voice = this.pools[p.reed].program, blow = this.wind.output(p.division), to = voice.input(0);
       for (let i = 0; i < n; i += 1) to[i] = blow[i];
-      voice.compute(n);
+      voice.compute(n, p.voice);
       const mid = voice.output(0), side = voice.output(1), a = church.input(2 * p.zone), b = church.input(2 * p.zone + 1);
       for (let i = 0; i < n; i += 1) { a[i] += mid[i]; b[i] += side[i]; }
     }
@@ -205,7 +205,7 @@ export class OrganEngine {
     // Silent pipes give their voice back.
     this.active = this.active.filter((id) => {
       const p = this.pipes[id], pool = this.pools[p.reed];
-      if (p.gate || pool.voices[p.voice].read(pool.common.alive) !== 0) return true;
+      if (p.gate || pool.program.read(pool.common.alive, p.voice) !== 0) return true;
       this.release(p);
       return false;
     });
