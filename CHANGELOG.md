@@ -1,5 +1,9 @@
 # Changes
 
+## Unreleased
+
+- The plugin and the web page show their version next to the title.
+
 ## 0.5.2
 
 The same sound as 0.5.1.

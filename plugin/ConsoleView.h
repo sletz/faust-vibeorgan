@@ -85,7 +85,8 @@ private:
     void header(IGraphics &g, const faustorgan::Organ &o) {
         using namespace console;
         keys.clear();
-        g.DrawText(label(22, brass, EAlign::Near), "Faust VibeOrgan", {margin, 10, 192, 48});
+        g.DrawText(label(22, brass, EAlign::Near), "Faust VibeOrgan", {margin, 6, 192, 36});
+        g.DrawText(label(11, faded, EAlign::Near), "version " PLUG_VERSION_STR, {margin, 34, 192, 50});
         const IRECT menu{196, 14, 596, 44};
         g.FillRoundRect(panel, menu, 5);
         g.DrawRoundRect(line, menu, 5);

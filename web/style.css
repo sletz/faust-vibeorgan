@@ -3,6 +3,7 @@
 body { margin: 0 auto; max-width: 1240px; padding: 14px; background: var(--wood); color: var(--ivory); font: 14px/1.4 system-ui, sans-serif; }
 header, nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
 h1 { margin: 0 12px 0 0; font-size: 22px; font-weight: 500; color: var(--brass); }
+h1 small { font-size: 12px; font-weight: 400; color: var(--faded); }
 #status { margin-left: auto; color: var(--faded); font-variant-numeric: tabular-nums; }
 button, select { min-height: 34px; padding: 6px 12px; border: 0; border-radius: 5px; background: var(--off); color: var(--ivory); font: inherit; cursor: pointer; }
 select { flex: 0 1 430px; min-width: 0; border: 1px solid var(--line); background: var(--panel); }

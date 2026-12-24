@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The version of the project, the same in the Faust library and in the plugin.
+"""The version of the project, the same in the Faust library, in the plugin and on the web page.
 
 Usage: python3 scripts/version.py          print it, or fail if the files differ
        python3 scripts/version.py 0.6.0    write it everywhere
@@ -12,7 +12,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 FILES = {"dsp/pipeorgan.lib": re.compile(r'^(declare version ")([^"]*)(";)', re.M),
          "plugin/CMakeLists.txt": re.compile(r"^(project\(FaustVibeOrgan VERSION )(\S+)( )", re.M),
-         "plugin/config.h": re.compile(r'^(#define PLUG_VERSION_STR ")([^"]*)(")', re.M)}
+         "plugin/config.h": re.compile(r'^(#define PLUG_VERSION_STR ")([^"]*)(")', re.M),
+         "web/index.html": re.compile(r"(<small>version )([^<]*)(</small>)")}
 HEX = re.compile(r"^#define PLUG_VERSION_HEX (\S+)", re.M)
 
 args = sys.argv[1:]

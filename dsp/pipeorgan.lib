@@ -1173,7 +1173,7 @@ _shelf(f, db) = fi.tf21(a * ((a + 1) - (a - 1) * c + q) / a0, 2 * a * ((a - 1) -
 };
 
 // ro.hadamard in steps of two stages, each a value of its own: the compiler writes each output of ro.hadamard(32) as a sum
-// of 32 terms, and a church takes 40 % more time.
+// of 32 terms, and a church takes 15 % more time.
 _hadamard(2) = ro.butterfly(2);
 _hadamard(4) = ro.hadamard(4);
 _hadamard(n) = ro.butterfly(n) : (ro.butterfly(n / 2), ro.butterfly(n / 2)) : par(i, n, _whole) : par(i, 4, _hadamard(n / 4));
