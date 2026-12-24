@@ -26,7 +26,7 @@
 		{ "pipeorgan.lib/name": "Pipe organ library" },
 		{ "pipeorgan.lib/tremulant:author": "Grame, after VibeOrgan by Pemace Electro" },
 		{ "pipeorgan.lib/tremulant:license": "GPL-3.0-only" },
-		{ "pipeorgan.lib/version": "0.5.0" },
+		{ "pipeorgan.lib/version": "0.5.1" },
 		{ "pipeorgan.lib/windSupply:author": "Grame, after VibeOrgan by Pemace Electro" },
 		{ "pipeorgan.lib/windSupply:license": "GPL-3.0-only" },
 		{ "pipeorgan.lib/windSupply_ui:author": "Grame, after VibeOrgan by Pemace Electro" },

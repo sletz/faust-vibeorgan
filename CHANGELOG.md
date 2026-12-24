@@ -1,11 +1,15 @@
 # Changes
 
-## Not released
+## 0.5.1
 
 - **Less CPU**, for the same sound. On an Apple M5, in cycles: a flue pipe -37 %, a reed pipe -12 %,
   a church -21 to -24 % in the plugin; a whole organ takes 19 to 31 % less time, about that of the original C++.
   On the web page, in time: a flue pipe -25 %, a reed pipe -9 %, the church measured (French Romantic) -22 %.
 - The documentation of the library lists its public functions only.
+
+To know before installing: the macOS plugins are signed ad hoc and not notarized. Run
+`xattr -dr com.apple.quarantine "Faust VibeOrgan"` on the unpacked folder. Nobody has played the Windows build yet.
+The folders to copy the plugins into are under 0.5.0 in `CHANGELOG.md`.
 
 ## 0.5.0
 
