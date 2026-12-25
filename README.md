@@ -102,25 +102,26 @@ the same random seeds, and subtracts the two sounds.
 
 | Organ | Worst pipe | Church | Whole organ | Page against plugin |
 | --- | ---: | ---: | ---: | ---: |
-| Central German Baroque, 1740 | -100 dB | -74 dB | -55 dB | -76 dB |
-| French Symphonic, 1880 | -65 dB | -72 dB | -55 dB | -74 dB |
-| French Classical, 1750 | -101 dB | -72 dB | -57 dB | -74 dB |
-| North German Baroque, 1690 | -100 dB | -72 dB | -52 dB | -75 dB |
-| French Romantic, 1850 | -107 dB | -74 dB | -57 dB | -75 dB |
+| Central German Baroque, 1740 | -100 dB | -73 dB | -55 dB | -75 dB |
+| French Symphonic, 1880 | -65 dB | -72 dB | -54 dB | -73 dB |
+| French Classical, 1750 | -101 dB | -72 dB | -58 dB | -74 dB |
+| North German Baroque, 1690 | -100 dB | -70 dB | -52 dB | -74 dB |
+| French Romantic, 1850 | -107 dB | -73 dB | -59 dB | -74 dB |
 | German Romantic, 1890 | -102 dB | -72 dB | -59 dB | -73 dB |
-| Italian Renaissance, 1600 | -103 dB | -73 dB | -54 dB | -74 dB |
-| Iberian Baroque, 1750 | -100 dB | -74 dB | -48 dB | -74 dB |
-| English Romantic, 1900 | -100 dB | -72 dB | -56 dB | -76 dB |
-| French Neoclassical, 1960 | -96 dB | -71 dB | -52 dB | -72 dB |
+| Italian Renaissance, 1600 | -103 dB | -72 dB | -53 dB | -73 dB |
+| Iberian Baroque, 1750 | -100 dB | -73 dB | -48 dB | -73 dB |
+| English Romantic, 1900 | -100 dB | -72 dB | -56 dB | -74 dB |
+| French Neoclassical, 1960 | -96 dB | -72 dB | -51 dB | -72 dB |
 
 Each figure is the level of the difference, against that of the original. The pipes are compared one by one, on every
 rank and one note per octave, in double precision; the wind differs by less than 2e-12 of its pressure. One pipe
 stands out, a reed of the French Symphonic Clairon 4 at −65 dB; all the others are at −96 dB or below. The whole organ plays a chord on every division with a tremulant, through its bellows and its church, whose
 networks run in single precision and move slowly.
 
-The Faust engine takes about the CPU time of the original: on an Apple M5, with the flags of the plugin, 0.9 times that
-of the C++ on the French Symphonic and the English Romantic organs (chords of 20 and 24 pipes), 1.1 and 1.2 times on the
-French Romantic and the Italian Renaissance (12 pipes). `make parity` prints other ratios: it compiles for equal sounds, not for speed.
+The Faust engine takes more CPU time than the original: on an Apple M5, with the flags of the plugin and one thread each,
+1.3 to 1.5 times the cycles of the C++ on the ten organs (chords of 11 to 26 pipes). In detail, 1.6 times for a low flue
+pipe, 1.3 for a high one, 1.2 for a reed and 1.1 for a church, on average. `make parity` prints other ratios: it compiles
+for equal sounds, not for speed.
 
 `make check-robust` runs [faustcheck](https://github.com/grame-cncm/faustcheck) on the pipes and the wind: controls
 at their bounds and jumping between them, second `init`, two minutes at 192 kHz, other sample rates, single against

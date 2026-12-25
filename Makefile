@@ -19,6 +19,8 @@ VIBEORGAN ?= build/vibeorgan
 NN = 01 02 03 04 05 06 07 08 09 10
 VOICES = flue reed wind
 LIB = dsp/pipeorgan.lib
+# The order of the instructions (breadth first): a church takes 2 % less time in the plugin, 4 % on the page
+CHURCHFLAGS = -ss 1
 CPP = $(FAUSTRS) -lang cpp -i --timeout 0 -A "$(FAUST_ARCH_DIR)" -I "$(FAUST_INC_DIR)" -I dsp -a plugin/faust-class.cpp
 
 .PHONY: help check check-lib lib-doc check-robust stops cpp web web-serve iplug2 plugin
@@ -69,7 +71,7 @@ $(VOICES:%=generated/%_dsp.h): generated/%_dsp.h: dsp/%.dsp $(LIB) plugin/faust-
 
 $(NN:%=generated/church_%_dsp.h): generated/church_%_dsp.h: dsp/church_%.dsp $(LIB) plugin/faust-class.cpp
 	@mkdir -p generated
-	$(CPP) -single -cn church_$*_dsp $< -o $@
+	$(CPP) -single $(CHURCHFLAGS) -cn church_$*_dsp $< -o $@
 
 $(NN:%=generated/church_%.cpp): generated/church_%.cpp: Makefile
 	@mkdir -p generated
@@ -87,7 +89,7 @@ $(VOICES:%=web/wasm/%.wasm): web/wasm/%.wasm: dsp/%.dsp $(LIB)
 	$(WASMOPT) $@ -o $@
 
 $(NN:%=web/wasm/church_%.wasm): web/wasm/church_%.wasm: dsp/church_%.dsp $(LIB)
-	$(FAUSTRS) -lang wasm -single --timeout 0 -I dsp $< -o $@
+	$(FAUSTRS) -lang wasm -single $(CHURCHFLAGS) --timeout 0 -I dsp $< -o $@
 	$(WASMOPT) $@ -o $@
 
 web-serve:

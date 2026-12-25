@@ -5,7 +5,7 @@
 	"compile_options": "-lang wasm -double",
 	"library_list": ["dsp/pipeorgan.lib","/usr/local/share/faust/basics.lib","/usr/local/share/faust/aanl.lib","/usr/local/share/faust/maths.lib","/usr/local/share/faust/platform.lib","/usr/local/share/faust/interpolators.lib","/usr/local/share/faust/oscillators.lib","/usr/local/share/faust/filters.lib","/usr/local/share/faust/signals.lib","/usr/local/share/faust/routes.lib"],
 	"include_pathnames": ["dsp","/usr/local/share/faust","/usr/share/faust"],
-	"size": 150464,
+	"size": 150456,
 	"inputs": 1,
 	"outputs": 2,
 	"sr_index": 0,
@@ -174,7 +174,7 @@
 							"varname": "fHbargraph58",
 							"shortname": "alive",
 							"address": "/Flue_pipe/Pipe/alive",
-							"index": 1736,
+							"index": 1744,
 							"meta": [
 								{ "6": "" }
 							],

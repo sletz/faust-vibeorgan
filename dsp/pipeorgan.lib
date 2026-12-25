@@ -302,12 +302,12 @@ _flueDesign = _named(_flueParameters, design) with {
     radiationPole = aa.clip(-0.999, 0.999, (kr - resistance) / (kr + resistance));
     foot = 1 / (1.5 * pressureRise * 0.001 * rate);
     footStep = aa.clip(1, 8, int(1 / (1.5 * foot) / 16));
-    reach = max(16, pow(2, ceil(log(8 * tau * rate + 8) / log(2)))) - 5;  // longest delay of the jet
+    reach = min(_maxJet, max(16, pow(2, ceil(log(8 * tau * rate + 8) / log(2))))) - 5;  // longest delay of the jet
     toneCorner = tan(ma.PI * min(0.45, crossing));
     bore = boreMs * 0.001 * rate;
     rw = mass + radiation;                                   // what the speed of the mouth meets, but for its losses
-    jet = crossing, amp, labiumOffset / 0.4, source, z, rw, z + rw, _sq(z + rw), 4 * 0.81 * mouthLoss, u0 / h / rate,
-          radiation, radiationPole, foot, footStep, int(reach);
+    jet = crossing, amp, labiumOffset / 0.4, source, z, rw - radiationPole * radiation, (z + rw) / 2, _sq((z + rw) / 2),
+          0.81 * mouthLoss, u0 / h / rate, radiation, radiationPole, foot, footStep, int(reach);
     // the mouth tone: its drive, limit and length, then its high-pass (state variable)
     toneA1 = 1 / (1 + toneCorner * (toneCorner + sqrt(2))); toneA2 = toneCorner * toneA1;
     tone = toneGain / max(1e-30, toneLimit), toneLimit, tonePeriods * rate / sounding, toneA1, toneA2, toneCorner * toneA2;
@@ -400,13 +400,16 @@ _flueStep = _named(9 + _flueVoice, step) with {
 
     // Convection: what left the flue reaches the lip after one crossing of the mouth, counted along the varying
     // speed of the jet. lag is the age of the newest sample older than that, between two of which t interpolates.
-    // It ages by 1, less 15 at most: four by four, then one by one; the phase only grows.
+    // It ages by 1, less 15 at most: four by four, then one by one; the phase only grows. A leap of four is rare: it is a
+    // branch, which the processor predicts, and not a value for which the next sample waits.
     phase = u * crossing : + ~ _;
     past(n) = phase @ _aged(n);
-    _aged(n) = max(0, min(_maxJet - 1, n));
+    _aged(n) = n & (_maxJet - 1);                            // reach keeps it within the buffer
     lag = search ~ _ with {
-      search(l1) = min(l1 + 1 - os.impulse, int(reach)) : skip(4) : skip(1);
-      skip(s, l) = l - s * sum(i, 3, (l - s * (i + 1) >= 3) & (past(l - s * (i + 1)) <= phase - 1));
+      search(l1) = min(l1 + 1 - os.impulse, int(reach)) : leap : step;
+      passed(l) = (l >= 3) & (past(l) <= phase - 1);
+      leap(l) = l - ba.if(passed(l - 4), (passed(l - 4), passed(l - 8), passed(l - 12)) : ondemand(\(b, c).(4 * (1 + b + c))), 0);
+      step(l) = l - sum(i, 3, passed(l - 1 - i));
     };
     p0 = past(lag); p1 = past(lag - 1);
     t = ba.if(p1 > p0, aa.clip(0, 1, (phase - 1 - p0) / ba.if(p1 > p0, p1 - p0, 1)), 0);
@@ -437,16 +440,19 @@ _flueStep = _named(9 + _flueVoice, step) with {
     // When the note ends, the mouth without its jet damps the bore.
     ending = ba.if(gate, 1, 1 - aa.clip(0, 1, 1 - pressure * 5) * (1 - damp));
 
+    // This loop sets the pace of the pipe: each sample waits for the one before. So what is known early is summed apart
+    // (_whole), and a single product stands between the speed of the mouth one sample ago and the drive.
     loop = body ~ (_, _, _) with {
       body(boreIn, eta1, mouth1) = z * mouth + incoming, eta, mouth with {
-        jet = convected(eta1) : si.smooth(1 - follow);
-        split = _whole(fastTanh(amp * jet - offset + breath));
+        jet = \(y1).(follow * convected(eta1) + _whole((1 - follow) * y1)) ~ _;    // si.smooth(1 - follow)
+        split = _whole(fastTanh(amp * jet + _whole(breath - offset)));
         entering = u * (1 + split);
         source = sourceGain * (entering - entering');
         incoming = boreIn : _boreTick(_maxBore, b(0), b(1), b(2), b(3), b(4), b(5)) : fi.tf2(c(1), c(2), c(3), c(4), c(5)) : drained : *(ending) : _whole;
-        radiated1 = radiation * (mouth1 - mouth1') : + ~ *(radiationPole);
-        drive = _whole(source - 2 * incoming + rw * mouth1 - radiationPole * radiated1);
-        mouth = _whole(2 * drive / (zt + sqrt(zt2 + loss4 * abs(drive))));
+        // half of source - 2 * incoming + (mass + radiation) * mouth1 - radiationPole * radiated, zt and loss4 to match
+        radiated2 = (radiation * (mouth1 - mouth1') : + ~ *(radiationPole))';
+        drive = _whole(rw * mouth1 + _whole(source - 2 * incoming - radiationPole * (radiationPole * radiated2 - radiation * mouth1')));
+        mouth = _whole(drive / (zt + sqrt(zt2 + loss4 * abs(drive))));
         eta = mouth / max(u, 0.05) + tone(split) + turbulence * weak * noise2;
       };
     };
@@ -1122,7 +1128,15 @@ _reflections(r, c, x, y, z, s) = one, ground, two, both with {
   both = sum(i, 2, image(0, 0, 0, 0, 2, i) + image(1, i, 0, 0, 1, 0) + image(0, 0, 1, i, 1, 0));
 };
 
-_allpass(n, g) = fi.allpass_comb(n, n, 0 - g);
+// fi.allpass_comb(n, n, 0 - g) written around a single delay line: a church takes 10 % less time in the plugin.
+_allpass(n, g, x) = v @ n - g * v with { v = \(v1).(x + g * (v1 @ (n - 1))) ~ _; };
+
+// x @ d in a buffer of its own, of size samples (a power of 2), written from the place phase on. The compiler writes all
+// its delay lines at the same place of buffers of the same sizes, that is in the same sets of the first cache, which the
+// 32 lines of a network overflow; at places of their own, a church takes 14 % less time. init empties the buffer, but not
+// instanceClear: for the churches only, which the hosts never clear.
+_ring(size, phase, x, d) = rwtable(size, 0.0, w & (size - 1), x, (w - d) & (size - 1)) with { w = (+(1) ~ _) + phase; };
+_power2(n) = 1 << int(ceil(log(n) / log(2)));             // the power of 2 from n on
 
 
 //=============================== Church =================================================
@@ -1162,13 +1176,19 @@ earlyScatter(c, meanFreePath) = seq(k, 5, _allpass(int(max(1, rint(_nth(ms(c), k
 };
 
 // A gain, then seven low shelves between the octave bands from 63 Hz to 8 kHz (dB).
-_bandFilter(gain, l) = *(gain * _nth(l, 0)) : seq(j, 7, _shelf(62.5 * sqrt(2) * 2 ^ j, _nth(l, j + 1)));
-// RBJ low shelf, the response of fi.svf.ls(f, sqrt(0.5), db) at 48 kHz: there are hundreds of them in a church, and with
-// fi.svf.ls it takes 80 % more time. In fi.tf21 and not fi.tf2, which has 6 dB more rounding noise at 55 Hz in single
-// precision.
-_shelf(f, db) = fi.tf21(a * ((a + 1) - (a - 1) * c + q) / a0, 2 * a * ((a - 1) - (a + 1) * c) / a0, a * ((a + 1) - (a - 1) * c - q) / a0,
-                         -2 * ((a - 1) + (a + 1) * c) / a0, ((a + 1) + (a - 1) * c - q) / a0) with {
+// The gains of the shelves are one product, before them: a sample goes from one to the next without a product, and a church
+// takes 2 to 5 % less time.
+_bandFilter(gain, l) = *(gain * _nth(l, 0) * prod(j, 7, _nth(shelf(j), 0))) : seq(j, 7, section(shelf(j))) with {
+  shelf(j) = _shelf(62.5 * sqrt(2) * 2 ^ j, _nth(l, j + 1));
+  section(s) = fi.tf21(1, _nth(s, 1), _nth(s, 2), _nth(s, 3), _nth(s, 4));
+};
+// RBJ low shelf, the response of fi.svf.ls(f, sqrt(0.5), db) at 48 kHz: its gain b0, then b1 / b0, b2 / b0, a1, a2. There
+// are hundreds of them in a church, and with fi.svf.ls it takes 80 % more time. In fi.tf21 and not fi.tf2, which has 6 dB
+// more rounding noise at 55 Hz in single precision.
+_shelf(f, db) = a * n0 / a0, 2 * ((a - 1) - (a + 1) * c) / n0, ((a + 1) - (a - 1) * c - q) / n0,
+                -2 * ((a - 1) + (a + 1) * c) / a0, ((a + 1) + (a - 1) * c - q) / a0 with {
   a = ba.db2linear(db / 2); w = 2 * ma.PI * f / _churchRate; c = cos(w); q = 2 * sqrt(a) * sin(w) * sqrt(0.5);
+  n0 = (a + 1) - (a - 1) * c + q;
   a0 = (a + 1) + (a - 1) * c + q;
 };
 
@@ -1182,8 +1202,11 @@ _hadamard(n) = ro.butterfly(n) : (ro.butterfly(n / 2), ro.butterfly(n / 2)) : pa
 // 2 outputs.
 _lateNetwork(r, k) = loop : par(l, 32, !), _, _ : par(c, 2, _bandFilter(1, r.output(k))) with {
   loop = ((lines, si.bus(32)) <: (si.bus(64) :> si.bus(32)), ba.selector(5, 64), ba.selector(26, 64)) ~ si.bus(32);
-  lines = par(l, 32, line(r.line(k, l))) : _hadamard(32);
-  line(t) = @(_nth(t, 0) - 1) : _allpass(_nth(t, 1), 0.3) : _bandFilter(_nth(t, 2) / sqrt(32), par(j, 8, _nth(t, j + 3)));
+  lines = par(l, 32, line(l, r.line(k, l))) : _hadamard(32);
+  // 48 samples from one line to the next, over the networks: more than a line of the cache
+  line(l, t) = delayed(_nth(t, 0)) : _allpass(_nth(t, 1), 0.3) : _bandFilter(_nth(t, 2) / sqrt(32), par(j, 8, _nth(t, j + 3))) with {
+    delayed(n, x) = _ring(_power2(n), 48 * (24 + 32 * k + l), x, n - 1);
+  };
 };
 
 //----------------------`(po.)lateField`------------------------------------------------

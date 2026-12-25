@@ -3,6 +3,11 @@
 ## Unreleased
 
 - The plugin and the web page show their version next to the title.
+- **Less CPU**, for the same sound. On an Apple M5, in cycles: a whole organ -14 to -17 %, a flue pipe -12 %, a church
+  -12 to -22 %, a reed the same. On the web page, in time: a church -8 to -16 %, a flue pipe -3 to -9 %.
+  The delay lines of a church had their samples of the moment in the same sets of the first cache of the processor.
+- The README gave the Faust engine 0.9 to 1.2 times the CPU time of the original. Counted in cycles, with one thread
+  each, it takes 1.3 to 1.5 times that time, and took 1.5 to 1.8 before the change above.
 
 ## 0.5.2
 
