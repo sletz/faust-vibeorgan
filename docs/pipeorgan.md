@@ -72,7 +72,7 @@ of the jet and of the reed.
 
 #### Usage
 
-```
+```faust
 fastTanh(x) : _
 ```
 
@@ -82,7 +82,7 @@ Where:
 
 #### Test
 
-```
+```faust
 po = library("pipeorgan.lib");
 os = library("oscillators.lib");
 fastTanh_test = po.fastTanh(2 * os.osc(440));
@@ -97,7 +97,7 @@ the mouth in enough steps.
 
 #### Usage
 
-```
+```faust
 flueOversampling(f) : _
 ```
 
@@ -107,7 +107,7 @@ Where:
 
 #### Test
 
-```
+```faust
 po = library("pipeorgan.lib");
 flueOversampling_test = po.flueOversampling(440);
 ```
@@ -127,7 +127,7 @@ It uses `ondemand`: faust-rs only.
 
 #### Usage
 
-```
+```faust
 fluePipe(v, f, seed, gate, wind) : _, _
 ```
 
@@ -141,7 +141,7 @@ Where:
 
 #### Test
 
-```
+```faust
 po = library("pipeorgan.lib");
 st = library("stops.lib");
 os = library("oscillators.lib");
@@ -157,7 +157,7 @@ It uses `ondemand`: faust-rs only.
 
 #### Usage
 
-```
+```faust
 reedPipe(v, f, seed, gate, wind) : _, _
 ```
 
@@ -171,7 +171,7 @@ Where:
 
 #### Test
 
-```
+```faust
 po = library("pipeorgan.lib");
 st = library("stops.lib");
 os = library("oscillators.lib");
@@ -188,7 +188,7 @@ It uses `ondemand`: faust-rs only.
 
 #### Usage
 
-```
+```faust
 stopPipe(pipe, stop, freq, gate, wind) : _
 ```
 
@@ -202,7 +202,7 @@ Where:
 
 #### Example
 
-```
+```faust
 import("stdfaust.lib");
 po = library("pipeorgan.lib");
 st = library("stops.lib");
@@ -213,7 +213,7 @@ process = po.stopPipe(po.fluePipe, st.flue(0), freq, gate, 1) * hslider("gain", 
 
 #### Test
 
-```
+```faust
 po = library("pipeorgan.lib");
 st = library("stops.lib");
 os = library("oscillators.lib");
@@ -235,7 +235,7 @@ It uses `ondemand`: faust-rs only.
 
 #### Usage
 
-```
+```faust
 fluePipe_ui(wind) : _, _
 ```
 
@@ -245,7 +245,7 @@ Where:
 
 #### Test
 
-```
+```faust
 po = library("pipeorgan.lib");
 fluePipe_ui_test = po.fluePipe_ui(1);
 ```
@@ -259,7 +259,7 @@ It uses `ondemand`: faust-rs only.
 
 #### Usage
 
-```
+```faust
 reedPipe_ui(wind) : _, _
 ```
 
@@ -269,7 +269,7 @@ Where:
 
 #### Test
 
-```
+```faust
 po = library("pipeorgan.lib");
 reedPipe_ui_test = po.reedPipe_ui(1);
 ```
@@ -287,7 +287,7 @@ each beat varies by 12 % at most.
 
 #### Usage
 
-```
+```faust
 tremulant(rate, depth) : _
 ```
 
@@ -298,7 +298,7 @@ Where:
 
 #### Test
 
-```
+```faust
 po = library("pipeorgan.lib");
 tremulant_test = po.tremulant(5.2, 0.04);
 ```
@@ -313,7 +313,7 @@ the bellows swing before they settle.
 
 #### Usage
 
-```
+```faust
 windSupply(pa, capacity, droop, volume, plate, damping, trunkLength, trunkDiameter, chestVolume, load) : _
 ```
 
@@ -332,7 +332,7 @@ Where:
 
 #### Test
 
-```
+```faust
 po = library("pipeorgan.lib");
 os = library("oscillators.lib");
 windSupply_test = po.windSupply(750, 160, 0.04, 12000, 10, 0.2, 1.5, 80, 4000, 40 * os.lf_squarewavepos(2));
@@ -347,7 +347,7 @@ a host. One output per division.
 
 #### Usage
 
-```
+```faust
 windSupply_ui(n) : si.bus(n)
 ```
 
@@ -357,7 +357,7 @@ Where:
 
 #### Test
 
-```
+```faust
 po = library("pipeorgan.lib");
 windSupply_ui_test = po.windSupply_ui(3);
 ```
@@ -376,7 +376,7 @@ cluster.
 
 #### Usage
 
-```
+```faust
 _ : earlyScatter(c, meanFreePath) : _
 ```
 
@@ -387,7 +387,7 @@ Where:
 
 #### Test
 
-```
+```faust
 po = library("pipeorgan.lib");
 os = library("oscillators.lib");
 earlyScatter_test = os.osc(440) : po.earlyScatter(0, 12);
@@ -402,7 +402,7 @@ delay networks of 32 lines, with a decay per octave.
 
 #### Usage
 
-```
+```faust
 si.bus(2 * r.zones) : lateField(r) : _, _
 ```
 
@@ -412,7 +412,7 @@ Where:
 
 #### Test
 
-```
+```faust
 po = library("pipeorgan.lib");
 os = library("oscillators.lib");
 room = library("rooms/05-french-romantic.lib");
@@ -428,7 +428,7 @@ reflections, the late field. Two inputs per windchest: the middle and the side o
 
 #### Usage
 
-```
+```faust
 si.bus(2 * r.zones) : churchParts(r) : si.bus(6)
 ```
 
@@ -438,7 +438,7 @@ Where:
 
 #### Test
 
-```
+```faust
 po = library("pipeorgan.lib");
 os = library("oscillators.lib");
 room = library("rooms/05-french-romantic.lib");
@@ -453,7 +453,7 @@ A church: `churchParts` with its three parts mixed.
 
 #### Usage
 
-```
+```faust
 si.bus(2 * r.zones) : church(r, wet, directTrim, earlyTrim, lateTrim) : _, _
 ```
 
@@ -467,7 +467,7 @@ Where:
 
 #### Test
 
-```
+```faust
 po = library("pipeorgan.lib");
 os = library("oscillators.lib");
 room = library("rooms/05-french-romantic.lib");
@@ -482,7 +482,7 @@ A church with its controls: `Wet`, `Direct`, `Early`, `Late` (dB) and `Volume`.
 
 #### Usage
 
-```
+```faust
 si.bus(2 * r.zones) : church_ui(r) : _, _
 ```
 
@@ -492,7 +492,7 @@ Where:
 
 #### Test
 
-```
+```faust
 po = library("pipeorgan.lib");
 os = library("oscillators.lib");
 room = library("rooms/05-french-romantic.lib");
