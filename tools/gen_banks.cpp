@@ -252,7 +252,8 @@ int main(int argc, char **argv) try {
     static const std::set<std::string> unused{"lengthOffset", "lossRatio", "driveAmt", "loopBoost", "jetBias",
                                               "feedbackHighpassRatio", "lossMaxCutoff", "feedbackScale"};
     static const std::set<std::string> unusedCharacter{"wind_pitch_cents", "fundamental_lock", "jet_drive", "chiff_db",
-                                                       "chiff_spread_db", "mouth_tone_db", "mouth_tone_slope"};
+                                                       "chiff_spread_db", "mouth_tone_periods", "mouth_tone_db",
+                                                       "mouth_tone_slope", "mouth_tone_bass", "chiff_bass"};
     std::ostringstream voices, stops;
     int voiceCount = 0;
     double longestJet = 0, longestBore = 0, longestReed = 0;
@@ -304,14 +305,14 @@ int main(int argc, char **argv) try {
                 ++rank;
                 const auto &voice = parsed.at(text(p, "voice_id"));
                 const double multiplier = voice.ratio * std::pow(2., val(p, "detune_cents") / 1200);
-                std::vector<double> gain, bore, toneGain, toneLimit, chiff;
+                std::vector<double> gain, bore, toneGain, toneLimit, tonePeriods, tonePhase, chiff;
                 for (int n = from; n <= to; ++n) {
                     const double nominal = 440 * std::pow(2., (n - 69) / 12.) * voice.ratio;
                     const double f = 440 * std::pow(2., (n - 69) / 12.) * voice.ratio * std::pow(2., val(p, "detune_cents") / 1200);
                     double g = val(p, "gain") * val(*it->second, "gain") * num(p["note_gains"][n]) * master;
                     if (!(nominal >= 20 && nominal < .45 * SR && f >= 20 && f < .45 * SR && g * voice.get(n, "outputLevel") > 0))
                         g = 0;
-                    double b = 0, tg = 0, tl = 0, db = 0;
+                    double b = 0, tg = 0, tl = 0, tp = 0, ta = 0, db = 0;
                     if (g > 0) {
                         std::stringstream record;
                         record.imbue(std::locale::classic());
@@ -327,19 +328,27 @@ int main(int argc, char **argv) try {
                         mostSubsteps = std::max(mostSubsteps, q.reed ? q.substeps : 0);
                         if (q.reed) longestReed = std::max(longestReed, q.bore.baseDelay);
                         if (!q.reed) {
-                            // chiff_db with the part drawn from the register and the note.
                             const auto &c = voice.character;
+                            const bool closed = voice.get(n, "closed") > .5;
+                            // The mouth tone: its length in periods of the sounding pitch, its phase.
+                            const double sounding = f * (closed ? 2 * c.speakingMode - 1 : c.speakingMode);
+                            tp = q.jd.toneLength * sounding / (double(SR) * q.factor);
+                            ta = q.jd.tonePhase;
+                            if (q.jd.toneLength > 0 && q.jd.toneFlutter != (closed ? .5 : 1)) fail("mouth tone");
+                            // chiff_db with the part drawn from the register and the note, and that of the bass.
                             db = c.chiffDb;
                             if (c.chiffSpreadDb > 0 && voice.hasRegister) {
                                 std::uint32_t h = (voice.registerHash ^ std::uint32_t(n)) * 16777619u;
                                 h ^= h >> 16; h *= 0x85ebca6bu; h ^= h >> 13; h *= 0xc2b2ae35u; h ^= h >> 16;
                                 db += c.chiffSpreadDb * (h / 4294967296.);
                             }
+                            db += c.chiffBass * std::max(0., std::log2(261.6255653 / f));
                             if (q.factor == 1) longestJet = std::max(longestJet, 1 / q.jd.crossing);
                             if (q.factor == 1) longestBore = std::max(longestBore, q.bore.baseDelay);
                         }
                     }
-                    gain.push_back(g); bore.push_back(b); toneGain.push_back(tg); toneLimit.push_back(tl); chiff.push_back(db);
+                    gain.push_back(g); bore.push_back(b); toneGain.push_back(tg); toneLimit.push_back(tl);
+                    tonePeriods.push_back(tp); tonePhase.push_back(ta); chiff.push_back(db);
                 }
                 if (gain.empty()) continue;
                 out << (firstRank ? "" : ",") << "\n {\"voice\":" << ids[text(p, "voice_id")].first << ",\"rank\":" << rank
@@ -347,7 +356,9 @@ int main(int argc, char **argv) try {
                     << ",\"gain\":" << series(gain, 9) << ",\"bore\":" << series(bore, 13);
                 if (!voice.reed)
                     out << ",\"tone_gain\":" << series(toneGain, 9)
-                        << ",\"tone_limit\":" << series(toneLimit, 9) << ",\"chiff_db\":" << series(chiff, 7);
+                        << ",\"tone_limit\":" << series(toneLimit, 9)
+                        << ",\"tone_periods\":" << series(tonePeriods, 9) << ",\"tone_phase\":" << series(tonePhase, 9)
+                        << ",\"chiff_db\":" << series(chiff, 7);
                 out << "}";
                 firstRank = false;
             }

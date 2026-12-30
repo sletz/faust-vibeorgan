@@ -95,7 +95,7 @@ export class OrganEngine {
         if (gain === 0) continue;
         const program = this.pools[reed].program, settings = [];
         for (const [key, value] of Object.entries(v)) if (key !== "type" && key !== "low") settings.push([program.index(key), at(value, note - v.low)]);
-        if (!reed) for (const key of ["tone_gain", "tone_limit", "chiff_db"]) settings.push([program.index(key), at(r[key], i)]);
+        if (!reed) for (const key of ["tone_gain", "tone_limit", "tone_periods", "tone_phase", "chiff_db"]) settings.push([program.index(key), at(r[key], i)]);
         const area = Math.PI * at(v.boreDiameter, note - v.low) ** 2 * 2.5e-3;
         this.byNote[note].push(this.pipes.length);
         this.pipes.push({

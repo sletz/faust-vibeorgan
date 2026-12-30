@@ -88,14 +88,14 @@ int main(int argc, char **argv) {
                 for (const auto &[key, value] : voice.items())
                     if (z.count(key)) *z.at(key) = at(value, note - voice["low"].get<int>());
                     else if (key != "type" && key != "low") { std::cerr << "no control " << key << "\n"; return 1; }
-                for (const char *key : {"gain", "bore", "tone_gain", "tone_limit", "chiff_db"})
+                for (const char *key : {"gain", "bore", "tone_gain", "tone_limit", "tone_periods", "tone_phase", "chiff_db"})
                     if (z.count(key)) *z.at(key) = at(rank.at(key), i);
                 if (const char *off = reed ? nullptr : std::getenv("OFF")) {
                     const std::string o = off;
                     if (o.find('w') != o.npos) *z.at("wander_depth") = 0;
                     if (o.find('t') != o.npos) *z.at("turbulence") = 0;
                     if (o.find('n') != o.npos) *z.at("noiseAttack") = 0;
-                    if (o.find('m') != o.npos) *z.at("tone_gain") = 0;
+                    if (o.find('m') != o.npos) *z.at("tone_periods") = 0;
                 }
                 *z.at("freq") = f; *z.at("seed") = double(std::int32_t(seed)); *z.at("pan") = 0;
                 faust[reed]->instanceClear();

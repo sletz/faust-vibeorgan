@@ -1,13 +1,28 @@
 # Changes
 
-## Unreleased
+## 0.6.0
 
+Follows VibeOrgan 0.7.8 (0.7.5 before): the flue pipes start differently, the held notes, the reeds and the churches are
+the same or nearly.
+
+- **A natural chiff.** The whistle of the jet wanders with its turbulence, differs from pipe to pipe and from one attack to
+  the next; it swells, then fades into the note.
+- **Low pipes speak sooner**: the new parameter `jet_growth_slope` makes the jet grow faster under C4.
+- **A stronger chiff in the bass**, and the new voicing of the ten organs.
+- `make parity`: every flue pipe within -110 dB of the original. A flue pipe takes 3 to 9 % less CPU time than before.
+- **For who writes a voicing** for `fluePipe`: `mouth_tone_periods` becomes `tone_periods`, the length of the whistle in
+  periods of the note (1.4 times the former value for the same setting of VibeOrgan), and there are two new fields,
+  `tone_phase` and `jet_growth_slope` (0: none).
 - The plugin and the web page show their version next to the title.
-- **Less CPU**, for the same sound. On an Apple M5, in cycles: a whole organ -14 to -17 %, a flue pipe -12 %, a church
+- **Less CPU** besides. On an Apple M5, in cycles: a whole organ -14 to -17 %, a flue pipe -12 %, a church
   -12 to -22 %, a reed the same. On the web page, in time: a church -8 to -16 %, a flue pipe -3 to -9 %.
   The delay lines of a church had their samples of the moment in the same sets of the first cache of the processor.
 - The README gave the Faust engine 0.9 to 1.2 times the CPU time of the original. Counted in cycles, with one thread
   each, it takes 1.3 to 1.5 times that time, and took 1.5 to 1.8 before the change above.
+
+To know before installing: the macOS plugins are signed ad hoc and not notarized. Run
+`xattr -dr com.apple.quarantine "Faust VibeOrgan"` on the unpacked folder. Nobody has played the Windows build yet.
+The folders to copy the plugins into are under 0.5.0 in `CHANGELOG.md`.
 
 ## 0.5.2
 

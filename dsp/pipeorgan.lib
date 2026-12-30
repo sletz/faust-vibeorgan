@@ -62,7 +62,7 @@ declare name "Pipe organ library";
 declare author "Grame, after VibeOrgan by Pemace Electro";
 declare copyright "Copyright (C) 2026 Pemace Electro (VibeOrgan), Grame (Faust port)";
 declare license "GPL-3.0-only";
-declare version "0.5.2";
+declare version "0.6.0";
 
 ma = library("maths.lib");
 ba = library("basics.lib");
@@ -251,7 +251,7 @@ _magnitude(w, b0, b1, b2, a1, a2) = sqrt(m(b0, b1, b2) / m(1, a1, a2)) with {
 
 // Everything a flue pipe computes from its parameters when a note starts. In blocks:
 // the envelopes, the jet and the mouth, the bore, the filters at the internal rate, then what follows at the sample rate.
-_flueParameters = 37;
+_flueParameters = 39;
 _flueDesign = _named(_flueParameters, design) with {
   design(l) = env, jet, tone, tap, filters, tail with {
     p(k) = _nth(l, k);
@@ -263,7 +263,7 @@ _flueDesign = _named(_flueParameters, design) with {
     chiffAttack = p(22); chiffDecay = p(23); chiffRelease = p(24); chiffPeriods = p(25);
     jetHeight = p(26); cutUp = p(27); labiumOffset = p(28); convection = p(29); growth = p(30);
     pressureRise = p(31); mouthLoss = p(32); mouthWidth = p(33); tonePeriods = p(34);
-    cutUpSlope = p(35); speakingMode = p(36);
+    cutUpSlope = p(35); speakingMode = p(36); growthSlope = p(37); tonePhase = p(38);
     N = flueOversampling(f);
     rate = ma.SR * N;
     period = 1000 / f;
@@ -290,7 +290,8 @@ _flueDesign = _named(_flueParameters, design) with {
     h = jetHeight * w; b = 0.4 * h; r = _radius(diameter);
     cd2 = 2 * 0.81;
     crossing = 1 / (tau * rate);
-    amp = 2.5 * exp(growth / jetHeight);
+    // the waves of the jet grow faster under C4, for the low pipes to speak in fewer periods
+    amp = 2.5 * exp(min(1, growth * pow(max(1, 261.6255653 / sounding), growthSlope)) / jetHeight);
     source = cd2 * 4 / ma.PI * sqrt(2 * h * w) * b / (w * u0) * rate;
     z = cd2 * _soundSpeed * 4 * mouthWidth * w / (u0 * 2 * r);
     mass = cd2 * w / u0 * rate;
@@ -308,9 +309,12 @@ _flueDesign = _named(_flueParameters, design) with {
     rw = mass + radiation;                                   // what the speed of the mouth meets, but for its losses
     jet = crossing, amp, labiumOffset / 0.4, source, z, rw - radiationPole * radiation, (z + rw) / 2, _sq((z + rw) / 2),
           0.81 * mouthLoss, u0 / h / rate, radiation, radiationPole, foot, footStep, int(reach);
-    // the mouth tone: its drive, limit and length, then its high-pass (state variable)
+    // the mouth tone: its drive, limit and length, its high-pass (state variable), then its turbulence: the smoothing of
+    // the slow part, the factor that gives it its strength, the share of the pipe (stopped pipes whistle purer), the phase
     toneA1 = 1 / (1 + toneCorner * (toneCorner + sqrt(2))); toneA2 = toneCorner * toneA1;
-    tone = toneGain / max(1e-30, toneLimit), toneLimit, tonePeriods * rate / sounding, toneA1, toneA2, toneCorner * toneA2;
+    tone = toneGain / max(1e-30, toneLimit), toneLimit, tonePeriods * rate / sounding, toneA1, toneA2, toneCorner * toneA2,
+           toneSlow, toneFlutter * sqrt(3 * (2 - toneSlow) / toneSlow), toneFlutter, tonePhase;
+    toneSlow = min(0.5, 2 * ma.PI * 0.2 * crossing); toneFlutter = ba.if(closed, 0.5, 1);
     // the bore: its walls and its end are in the gain of its tap
     tap = _boreTap(_maxBore, bore, ba.if(closed, wallGain, 0 - wallGain)),
           exp(0 - bore / (aa.clip(0.012, 0.06, 6 / f) * rate)), 0.5 * rate / f;
@@ -339,7 +343,7 @@ _flueDesign = _named(_flueParameters, design) with {
 // the share of the wave a hole at half length lets out, the turbulence of the jet, then the coefficients
 // of _flueDesign. Outputs: the sound, after the anti-aliasing filter.
 _maxJet = 4096; _maxBore = 4096; _maxReedBore = 8192;
-_flueVoice = 8 + 15 + 6 + 8 + 1 + 5 + 1 + 1;       // coefficients of the voice: N is the last one
+_flueVoice = 8 + 15 + 10 + 8 + 1 + 5 + 1 + 1;      // coefficients of the voice: N is the last one
 _flueStep = _named(9 + _flueVoice, step) with {
   step(l) = sound with {
     a(k) = _nth(l, k);
@@ -350,9 +354,10 @@ _flueStep = _named(9 + _flueVoice, step) with {
     crossing = j(0); amp = j(1); offset = j(2); sourceGain = j(3); z = j(4); rw = j(5); zt = j(6); zt2 = j(7); loss4 = j(8); band = j(9);
     radiation = j(10); radiationPole = j(11); foot = j(12); footStep = j(13); reach = j(14);
     toneDrive = j(15); toneLimit = j(16); toneLength = j(17); toneA(k) = j(17 + k);
-    b(k) = a(38 + k);
+    toneSlow = j(21); toneSwing = j(22); toneFlutter = j(23); tonePhase = j(24);
+    b(k) = a(42 + k);
     damp = b(6); half = b(7);
-    c(k) = a(46 + k);
+    c(k) = a(50 + k);
     N = c(7);
 
     rise = gate > gate';
@@ -365,7 +370,8 @@ _flueStep = _named(9 + _flueVoice, step) with {
     draws = twice ~ (!, _) with {
       twice(s) = s1, _xorshift(s1) with { s1 = _xorshift(ba.if(os.impulse, int(seed), s)); };
     };
-    noise1 = draws : _, ! : _bipolar; noise2 = draws : !, _ : _bipolar;
+    state1 = draws : _, !;
+    noise1 = state1 : _bipolar; noise2 = draws : !, _ : _bipolar;
 
     // The foot fills through the toe hole and empties through the flue; the speed of the jet is the root of its
     // pressure. While the wind holds, one step covers footStep samples and the speed is a ramp.
@@ -420,18 +426,40 @@ _flueStep = _named(9 + _flueVoice, step) with {
     wc = band * u;
     follow = _whole(wc / (1 + wc));
 
-    // Mouth tone: a high-pass (state variable) of the flow split at the lip, limited; full during the first half of
-    // its length, then faded out.
+    // Mouth tone, the whistle of the jet while the pipe starts to speak: a high-pass (state variable) of the flow split at
+    // the lip, turned by a phase and limited. It swells over half of its length, then fades into the note.
     toneLeft = \(x).(ba.if(rise, toneLength, max(0, x - 1))) ~ _;
-    tone(split) = (toneLeft > 0) * _outOf((toneLeft > 0, split, rise, toneLeft, weak, toneDrive, toneLimit, toneLength, toneA(1), toneA(2), toneA(3)) : ondemand(whistle), 0);
-    whistle(split, rise, left, weak, drive, limit, length, a1, a2, a3) = fastTanh(drive * (split : highpass)) * limit * weak * min(1, 2 * left / max(1e-9, length)) with {
+    whistling = toneLeft > 0;
+    tone(split) = whistling * (_outOf((whistling, split, rise, toneDrive, toneA(1), toneA(2), toneA(3), gust(0), gust(1), gust(2)) : ondemand(whistle), 0) + gust(3));
+    whistle(split, rise, drive, a1, a2, a3, direct, turned, level) = level * fastTanh(drive * (split : highpass)) with {
       highpass(x) = (x : tick ~ (_, _)) : !, !, _ with {
-        tick(s1, s2, x) = 2 * low - r1, 2 * base - r2, x - sqrt(2) * low - base with {
+        tick(s1, s2, x) = 2 * low - r1, 2 * base - r2, (x - band - base) * direct + band * turned with {
           r1 = s1 * (1 - rise); r2 = s2 * (1 - rise);
-          low = a1 * r1 + a2 * (x - r2);
+          low = a1 * r1 + a2 * (x - r2); band = sqrt(2) * low;
           base = r2 + a2 * r1 + a3 * (x - r2);
         };
       };
+    };
+    // Its turbulence, which no sample of the loop waits for: the phase and the strength wander, a breath is added, and no
+    // two attacks are alike. Its random numbers are apart, so the held note keeps its own.
+    // Outputs: the parts of the high-pass and of its quadrature, the strength of the tone, the breath.
+    gust(k) = _outOf((whistling, rise, state1, toneLeft, weak, toneLimit, toneLength, toneSlow, toneSwing, toneFlutter, tonePhase) : ondemand(turbulent), k);
+    turbulent(rise, seed, left, weak, limit, length, slow, swing, flutter, phase) =
+        co - sway * si, si + sway * co, strength * max(0, 1 + 0.8 * swing * push), strength * 0.8 * flutter * _bipolar(random(2)) with {
+      attack(k) = _outOf((rise, seed, flutter, phase) : ondemand(strike), k);
+      strike(seed, flutter, phase) = s2, ba.db2linear(2.25 * flutter * _bipolar(s1)), cos(angle), sin(angle) with {
+        s1 = _xorshift(_seeded(int(seed) xor (-1640531527))); s2 = _xorshift(s1);
+        angle = phase + 0.3 * flutter * _bipolar(s2);
+      };
+      hit = attack(1); co = attack(2); si = attack(3);
+      random(k) = _outOf(thrice ~ (!, !, _), k);
+      thrice(s) = s1, s2, _xorshift(s2) with { s1 = _xorshift(ba.if(rise, int(attack(0)), s)); s2 = _xorshift(s1); };
+      wander(x) = \(y).(y * (1 - rise) + slow * (x - y * (1 - rise))) ~ _;
+      sway = 1.2 * swing * wander(_bipolar(random(0)));
+      push = wander(_bipolar(random(1)));
+      place = left / max(1e-9, length);
+      ramp = 2 * ba.if(place > 0.5, 1 - place, place);
+      strength = ramp * ramp * (3 - 2 * ramp) * weak * limit * hit;
     };
 
     // A hole at half length: an anti-node for the odd modes, a node for the even ones.
@@ -593,7 +621,7 @@ fluePipe(v, f, seed, gate, wind) = voice * v.outputLevel * level : body : \(y).(
     v.boreDiameter, v.boreTaper, v.excCutoff, v.outputHighpass, v.radiationCutoff, v.noiseAttack, v.noiseSustain,
     v.excitationScale, v.windAttack, v.windDecay, v.windSustain, v.windRelease, v.chiffAttack, v.chiffDecay, v.chiffRelease,
     v.chiff_periods, v.jet_height, v.cut_up, v.labium_offset, v.jet_convection, v.jet_growth, v.foot_pressure_rise,
-    v.mouth_loss, v.mouth_width, v.mouth_tone_periods, v.cut_up_slope, v.speaking_mode;
+    v.mouth_loss, v.mouth_width, v.tone_periods, v.cut_up_slope, v.speaking_mode, v.jet_growth_slope, v.tone_phase;
   d(k) = _outOf((rise, parameters) : ondemand(_flueDesign), k);
   N = d(_flueVoice - 1);
   w = _pipeWind(v, seed, wind);
@@ -804,9 +832,11 @@ _flueUI = environment {
   mouth_loss = nentry("v:[2]Mouth/[9]mouth_loss", 2.8, 0, 10, 0.0001);
   turbulence = nentry("v:[2]Mouth/[10]turbulence", 0.1, 0, 1, 0.0001);
   speaking_mode = nentry("v:[2]Mouth/[11]speaking_mode", 1, 1, 3, 1);
-  mouth_tone_periods = nentry("v:[2]Mouth/[12]mouth_tone_periods", 14, 0, 100, 0.0001);
+  jet_growth_slope = nentry("v:[2]Mouth/[12]jet_growth_slope", 0, 0, 1, 0.0001);
   tone_gain = nentry("v:[2]Mouth/[13]tone_gain", 0, 0, 1000000000, 0.0001);
   tone_limit = nentry("v:[2]Mouth/[14]tone_limit", 0, 0, 1000000000, 0.0001);
+  tone_periods = nentry("v:[2]Mouth/[15]tone_periods", 20, 0, 200, 0.0001);
+  tone_phase = nentry("v:[2]Mouth/[16]tone_phase[unit:rad]", 0, -1, 1, 0.0001);
   noiseAttack = nentry("v:[3]Chiff/[0]noiseAttack", 0.448807382, 0, 4, 0.0001);
   noiseSustain = nentry("v:[3]Chiff/[1]noiseSustain", 0.0623875657, 0, 1, 0.0001);
   excitationScale = nentry("v:[3]Chiff/[2]excitationScale", 0.33, 0, 2, 0.0001);
@@ -815,7 +845,7 @@ _flueUI = environment {
   chiffDecay = nentry("v:[3]Chiff/[5]chiffDecay[unit:s]", 0.1, 0.001, 2, 0.0001);
   chiffRelease = nentry("v:[3]Chiff/[6]chiffRelease", 1, 0.02, 50, 0.0001);
   chiff_periods = nentry("v:[3]Chiff/[7]chiff_periods", 20, 0, 200, 0.0001);
-  chiff_db = nentry("v:[3]Chiff/[8]chiff_db[unit:dB]", 0, -12, 12, 0.0001);
+  chiff_db = nentry("v:[3]Chiff/[8]chiff_db[unit:dB]", 0, -24, 24, 0.0001);
   bore = nentry("v:[4]Bore/[0]bore[unit:ms]", 7, 0, 80, 0.0001);
   lengthRatio = nentry("v:[4]Bore/[1]lengthRatio", 0.47, 0.01, 10, 0.0001);
   closed = nentry("v:[4]Bore/[2]closed", 0, 0, 1, 1);

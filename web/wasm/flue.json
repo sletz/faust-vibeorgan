@@ -1,11 +1,11 @@
 {
 	"name": "flue",
 	"filename": "flue.dsp",
-	"version": "0.10.0",
+	"version": "0.11.0",
 	"compile_options": "-lang wasm -double",
 	"library_list": ["dsp/pipeorgan.lib","/usr/local/share/faust/basics.lib","/usr/local/share/faust/aanl.lib","/usr/local/share/faust/maths.lib","/usr/local/share/faust/platform.lib","/usr/local/share/faust/interpolators.lib","/usr/local/share/faust/oscillators.lib","/usr/local/share/faust/filters.lib","/usr/local/share/faust/signals.lib","/usr/local/share/faust/routes.lib"],
 	"include_pathnames": ["dsp","/usr/local/share/faust","/usr/share/faust"],
-	"size": 150456,
+	"size": 150640,
 	"inputs": 1,
 	"outputs": 2,
 	"sr_index": 0,
@@ -75,7 +75,7 @@
 		{ "pipeorgan.lib/fluePipe_ui:license": "GPL-3.0-only" },
 		{ "pipeorgan.lib/license": "GPL-3.0-only" },
 		{ "pipeorgan.lib/name": "Pipe organ library" },
-		{ "pipeorgan.lib/version": "0.5.2" },
+		{ "pipeorgan.lib/version": "0.6.0" },
 		{ "platform.lib/name": "Generic Platform Library" },
 		{ "platform.lib/version": "1.3.2" },
 		{ "routes.lib/name": "Faust Signal Routing Library" },
@@ -114,10 +114,10 @@
 						{
 							"type": "nentry",
 							"label": "gain",
-							"varname": "fEntry56",
+							"varname": "fEntry58",
 							"shortname": "gain",
 							"address": "/Flue_pipe/Pipe/gain",
-							"index": 496,
+							"index": 512,
 							"meta": [
 								{ "1": "" }
 							],
@@ -132,7 +132,7 @@
 							"varname": "fButton0",
 							"shortname": "gate",
 							"address": "/Flue_pipe/Pipe/gate",
-							"index": 416,
+							"index": 432,
 							"meta": [
 								{ "2": "" }
 							]
@@ -140,10 +140,10 @@
 						{
 							"type": "nentry",
 							"label": "seed",
-							"varname": "fEntry38",
+							"varname": "fEntry40",
 							"shortname": "seed",
 							"address": "/Flue_pipe/Pipe/seed",
-							"index": 512,
+							"index": 528,
 							"meta": [
 								{ "3": "" }
 							],
@@ -155,10 +155,10 @@
 						{
 							"type": "nentry",
 							"label": "pan",
-							"varname": "fEntry57",
+							"varname": "fEntry59",
 							"shortname": "pan",
 							"address": "/Flue_pipe/Pipe/pan",
-							"index": 504,
+							"index": 520,
 							"meta": [
 								{ "4": "" },
 								{ "unit": "rad" }
@@ -171,10 +171,10 @@
 						{
 							"type": "hbargraph",
 							"label": "alive",
-							"varname": "fHbargraph58",
+							"varname": "fHbargraph60",
 							"shortname": "alive",
 							"address": "/Flue_pipe/Pipe/alive",
-							"index": 1744,
+							"index": 1880,
 							"meta": [
 								{ "6": "" }
 							],
@@ -271,7 +271,7 @@
 							"varname": "fEntry32",
 							"shortname": "foot_pressure_rise",
 							"address": "/Flue_pipe/Wind/foot_pressure_rise",
-							"index": 328,
+							"index": 336,
 							"meta": [
 								{ "5": "" },
 								{ "unit": "ms" }
@@ -284,10 +284,10 @@
 						{
 							"type": "nentry",
 							"label": "wander_depth",
-							"varname": "fEntry40",
+							"varname": "fEntry42",
 							"shortname": "wander_depth",
 							"address": "/Flue_pipe/Wind/wander_depth",
-							"index": 384,
+							"index": 400,
 							"meta": [
 								{ "6": "" }
 							],
@@ -299,10 +299,10 @@
 						{
 							"type": "nentry",
 							"label": "wander_rate_hz",
-							"varname": "fEntry41",
+							"varname": "fEntry43",
 							"shortname": "wander_rate_hz",
 							"address": "/Flue_pipe/Wind/wander_rate_hz",
-							"index": 448,
+							"index": 464,
 							"meta": [
 								{ "7": "" },
 								{ "unit": "Hz" }
@@ -315,10 +315,10 @@
 						{
 							"type": "nentry",
 							"label": "wind_sensitivity",
-							"varname": "fEntry39",
+							"varname": "fEntry41",
 							"shortname": "wind_sensitivity",
 							"address": "/Flue_pipe/Wind/wind_sensitivity",
-							"index": 376,
+							"index": 392,
 							"meta": [
 								{ "8": "" }
 							],
@@ -354,10 +354,10 @@
 						{
 							"type": "nentry",
 							"label": "turbulence",
-							"varname": "fEntry43",
+							"varname": "fEntry45",
 							"shortname": "turbulence",
 							"address": "/Flue_pipe/Mouth/turbulence",
-							"index": 400,
+							"index": 416,
 							"meta": [
 								{ "10": "" }
 							],
@@ -383,17 +383,17 @@
 						},
 						{
 							"type": "nentry",
-							"label": "mouth_tone_periods",
-							"varname": "fEntry35",
-							"shortname": "mouth_tone_periods",
-							"address": "/Flue_pipe/Mouth/mouth_tone_periods",
-							"index": 352,
+							"label": "jet_growth_slope",
+							"varname": "fEntry38",
+							"shortname": "jet_growth_slope",
+							"address": "/Flue_pipe/Mouth/jet_growth_slope",
+							"index": 296,
 							"meta": [
 								{ "12": "" }
 							],
-							"init": 14,
+							"init": 0,
 							"min": 0,
-							"max": 100,
+							"max": 1,
 							"step": 0.0001
 						},
 						{
@@ -402,7 +402,7 @@
 							"varname": "fEntry3",
 							"shortname": "tone_gain",
 							"address": "/Flue_pipe/Mouth/tone_gain",
-							"index": 336,
+							"index": 344,
 							"meta": [
 								{ "13": "" }
 							],
@@ -417,13 +417,44 @@
 							"varname": "fEntry4",
 							"shortname": "tone_limit",
 							"address": "/Flue_pipe/Mouth/tone_limit",
-							"index": 344,
+							"index": 352,
 							"meta": [
 								{ "14": "" }
 							],
 							"init": 0,
 							"min": 0,
 							"max": 1000000000,
+							"step": 0.0001
+						},
+						{
+							"type": "nentry",
+							"label": "tone_periods",
+							"varname": "fEntry35",
+							"shortname": "tone_periods",
+							"address": "/Flue_pipe/Mouth/tone_periods",
+							"index": 360,
+							"meta": [
+								{ "15": "" }
+							],
+							"init": 20,
+							"min": 0,
+							"max": 200,
+							"step": 0.0001
+						},
+						{
+							"type": "nentry",
+							"label": "tone_phase",
+							"varname": "fEntry39",
+							"shortname": "tone_phase",
+							"address": "/Flue_pipe/Mouth/tone_phase",
+							"index": 368,
+							"meta": [
+								{ "16": "" },
+								{ "unit": "rad" }
+							],
+							"init": 0,
+							"min": -1,
+							"max": 1,
 							"step": 0.0001
 						},
 						{
@@ -448,7 +479,7 @@
 							"varname": "fEntry27",
 							"shortname": "jet_height",
 							"address": "/Flue_pipe/Mouth/jet_height",
-							"index": 296,
+							"index": 304,
 							"meta": [
 								{ "2": "" }
 							],
@@ -493,7 +524,7 @@
 							"varname": "fEntry29",
 							"shortname": "labium_offset",
 							"address": "/Flue_pipe/Mouth/labium_offset",
-							"index": 304,
+							"index": 312,
 							"meta": [
 								{ "5": "" }
 							],
@@ -538,7 +569,7 @@
 							"varname": "fEntry34",
 							"shortname": "mouth_width",
 							"address": "/Flue_pipe/Mouth/mouth_width",
-							"index": 312,
+							"index": 320,
 							"meta": [
 								{ "8": "" }
 							],
@@ -553,7 +584,7 @@
 							"varname": "fEntry33",
 							"shortname": "mouth_loss",
 							"address": "/Flue_pipe/Mouth/mouth_loss",
-							"index": 320,
+							"index": 328,
 							"meta": [
 								{ "9": "" }
 							],
@@ -607,7 +638,7 @@
 							"varname": "fEntry18",
 							"shortname": "excitationScale",
 							"address": "/Flue_pipe/Chiff/excitationScale",
-							"index": 368,
+							"index": 384,
 							"meta": [
 								{ "2": "" }
 							],
@@ -622,7 +653,7 @@
 							"varname": "fEntry13",
 							"shortname": "excCutoff",
 							"address": "/Flue_pipe/Chiff/excCutoff",
-							"index": 464,
+							"index": 480,
 							"meta": [
 								{ "3": "" },
 								{ "unit": "Hz" }
@@ -705,8 +736,8 @@
 								{ "unit": "dB" }
 							],
 							"init": 0,
-							"min": -12,
-							"max": 12,
+							"min": -24,
+							"max": 24,
 							"step": 0.0001
 						}
 					]
@@ -724,7 +755,7 @@
 							"varname": "fEntry2",
 							"shortname": "bore",
 							"address": "/Flue_pipe/Bore/bore",
-							"index": 360,
+							"index": 376,
 							"meta": [
 								{ "0": "" },
 								{ "unit": "ms" }
@@ -798,10 +829,10 @@
 						{
 							"type": "nentry",
 							"label": "node_hole",
-							"varname": "fEntry42",
+							"varname": "fEntry44",
 							"shortname": "node_hole",
 							"address": "/Flue_pipe/Bore/node_hole",
-							"index": 392,
+							"index": 408,
 							"meta": [
 								{ "5": "" }
 							],
@@ -822,10 +853,10 @@
 						{
 							"type": "nentry",
 							"label": "outputLevel",
-							"varname": "fEntry44",
+							"varname": "fEntry46",
 							"shortname": "outputLevel",
 							"address": "/Flue_pipe/Voicing/outputLevel",
-							"index": 408,
+							"index": 424,
 							"meta": [
 								{ "0": "" }
 							],
@@ -837,7 +868,7 @@
 						{
 							"type": "nentry",
 							"label": "formant_hz",
-							"varname": "fEntry52",
+							"varname": "fEntry54",
 							"shortname": "formant_hz",
 							"address": "/Flue_pipe/Voicing/formant_hz",
 							"index": 112,
@@ -853,7 +884,7 @@
 						{
 							"type": "nentry",
 							"label": "formant_slope",
-							"varname": "fEntry53",
+							"varname": "fEntry55",
 							"shortname": "formant_slope",
 							"address": "/Flue_pipe/Voicing/formant_slope",
 							"index": 120,
@@ -868,7 +899,7 @@
 						{
 							"type": "nentry",
 							"label": "formant_gain_db",
-							"varname": "fEntry54",
+							"varname": "fEntry56",
 							"shortname": "formant_gain_db",
 							"address": "/Flue_pipe/Voicing/formant_gain_db",
 							"index": 136,
@@ -884,7 +915,7 @@
 						{
 							"type": "nentry",
 							"label": "formant_q",
-							"varname": "fEntry55",
+							"varname": "fEntry57",
 							"shortname": "formant_q",
 							"address": "/Flue_pipe/Voicing/formant_q",
 							"index": 128,
@@ -902,7 +933,7 @@
 							"varname": "fEntry14",
 							"shortname": "outputHighpass",
 							"address": "/Flue_pipe/Voicing/outputHighpass",
-							"index": 472,
+							"index": 488,
 							"meta": [
 								{ "1": "" },
 								{ "unit": "Hz" }
@@ -918,7 +949,7 @@
 							"varname": "fEntry15",
 							"shortname": "radiationCutoff",
 							"address": "/Flue_pipe/Voicing/radiationCutoff",
-							"index": 424,
+							"index": 440,
 							"meta": [
 								{ "2": "" },
 								{ "unit": "Hz" }
@@ -931,7 +962,7 @@
 						{
 							"type": "nentry",
 							"label": "harmonic2Gain",
-							"varname": "fEntry45",
+							"varname": "fEntry47",
 							"shortname": "harmonic2Gain",
 							"address": "/Flue_pipe/Voicing/harmonic2Gain",
 							"index": 56,
@@ -947,7 +978,7 @@
 						{
 							"type": "nentry",
 							"label": "harmonic3Gain",
-							"varname": "fEntry46",
+							"varname": "fEntry48",
 							"shortname": "harmonic3Gain",
 							"address": "/Flue_pipe/Voicing/harmonic3Gain",
 							"index": 64,
@@ -963,7 +994,7 @@
 						{
 							"type": "nentry",
 							"label": "harmonic4Gain",
-							"varname": "fEntry47",
+							"varname": "fEntry49",
 							"shortname": "harmonic4Gain",
 							"address": "/Flue_pipe/Voicing/harmonic4Gain",
 							"index": 72,
@@ -979,7 +1010,7 @@
 						{
 							"type": "nentry",
 							"label": "harmonic5Gain",
-							"varname": "fEntry48",
+							"varname": "fEntry50",
 							"shortname": "harmonic5Gain",
 							"address": "/Flue_pipe/Voicing/harmonic5Gain",
 							"index": 80,
@@ -995,7 +1026,7 @@
 						{
 							"type": "nentry",
 							"label": "harmonic6Gain",
-							"varname": "fEntry49",
+							"varname": "fEntry51",
 							"shortname": "harmonic6Gain",
 							"address": "/Flue_pipe/Voicing/harmonic6Gain",
 							"index": 88,
@@ -1011,7 +1042,7 @@
 						{
 							"type": "nentry",
 							"label": "harmonic7Gain",
-							"varname": "fEntry50",
+							"varname": "fEntry52",
 							"shortname": "harmonic7Gain",
 							"address": "/Flue_pipe/Voicing/harmonic7Gain",
 							"index": 96,
@@ -1027,7 +1058,7 @@
 						{
 							"type": "nentry",
 							"label": "harmonic8Gain",
-							"varname": "fEntry51",
+							"varname": "fEntry53",
 							"shortname": "harmonic8Gain",
 							"address": "/Flue_pipe/Voicing/harmonic8Gain",
 							"index": 104,

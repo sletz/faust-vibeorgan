@@ -134,13 +134,13 @@ public:
                     p.gain = at(r.at("gain"), i);
                     if (p.gain == 0) continue;
                     p.freq = 440 * std::exp2((note - 69) / 12.) * r.at("multiplier").get<double>();
-                    p.settings.reserve(voice.fields.size() + 4);
+                    p.settings.reserve(voice.fields.size() + 5);
                     for (const auto &[offset, values] : voice.fields)
                         p.settings.push_back({offset, values.size() == 1 ? values[0] : values.at(std::size_t(note - voice.low))});
                     p.bore = at(r.at("bore"), i);
                     p.boreOffset = pools[p.reed].offset("bore");
                     if (!p.reed)
-                        for (const char *key : {"tone_gain", "tone_limit", "chiff_db"})
+                        for (const char *key : {"tone_gain", "tone_limit", "tone_periods", "tone_phase", "chiff_db"})
                             p.settings.push_back({pools[0].offset(key), at(r.at(key), i)});
                     const double diameter = voice.at("boreDiameter", note), area = 3.14159265358979323846 * diameter * diameter * 2.5e-3;
                     p.aperture = area * (p.reed ? .025 * voice.at("reedGap", note) : .035);

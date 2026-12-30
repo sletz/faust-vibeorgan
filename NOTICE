@@ -12,7 +12,7 @@ that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
 warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the file
 LICENSE, or https://www.gnu.org/licenses/.
 
-The port is a modified version of VibeOrgan 0.7.5 (the commit of
+The port is a modified version of VibeOrgan 0.7.8 (the commit of
 reference/UPSTREAM_COMMIT), made in December 2026: its synthesis rewritten in
 Faust (dsp/), its instruments converted (banks/, dsp/rooms/, dsp/stops.lib), a
 new plugin (plugin/) and a new web page (web/).
