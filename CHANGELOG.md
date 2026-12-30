@@ -9,7 +9,10 @@ the same or nearly.
   the next; it swells, then fades into the note.
 - **Low pipes speak sooner**: the new parameter `jet_growth_slope` makes the jet grow faster under C4.
 - **A stronger chiff in the bass**, and the new voicing of the ten organs.
-- `make parity`: every flue pipe within -110 dB of the original. A flue pipe takes 3 to 9 % less CPU time than before.
+- **A high pipe played again at once**, after its wind had stopped and before its sound had died, started a little late:
+  the jet found its place again over some samples, and now does in one, as in the original.
+- `make parity` plays each flue pipe twice: all are within -110 dB of the original. A flue pipe takes 3 to 9 % less CPU
+  time than before in the plugin.
 - **For who writes a voicing** for `fluePipe`: `mouth_tone_periods` becomes `tone_periods`, the length of the whistle in
   periods of the note (1.4 times the former value for the same setting of VibeOrgan), and there are two new fields,
   `tone_phase` and `jet_growth_slope` (0: none).

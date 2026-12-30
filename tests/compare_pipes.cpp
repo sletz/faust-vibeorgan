@@ -1,5 +1,6 @@
 // The Faust pipes against those of VibeOrgan, sample by sample: every rank of an instrument, some notes of
-// each, held then released, on the same wind and with the same random seeds.
+// each, held then released, on the same wind and with the same random seeds. A flue pipe is played twice, the second
+// time 13 ms after the end of the first: its wind has stopped, its sound has not died.
 //   compare_pipes in.organ.json in.bank.json [step in semitones] [worst accepted, dB]
 #include "OrganDocumentInternal.h"
 #include "dsp/PipeModel.h"
@@ -100,18 +101,18 @@ int main(int argc, char **argv) {
                 *z.at("freq") = f; *z.at("seed") = double(std::int32_t(seed)); *z.at("pan") = 0;
                 faust[reed]->instanceClear();
                 const int held = 48000, total = 48000 * 3 / 2, block = 64;
+                const auto down = [&](int n) { return n < held && (reed || n < 24000 || n >= 24640); };
                 std::vector<double> wind(total), a(total), b(total), side(total);
                 for (int n = 0; n < total; ++n) wind[n] = n < 24000 ? 1 : 1 + .2 * std::sin(6.2831853 * 5 * (n - 24000) / 48000.);
                 auto t0 = std::chrono::steady_clock::now();
-                p.gate = true;
                 for (int n = 0; n < total; n += block) {
-                    if (n == held) p.beginRelease();
+                    if (down(n) && !p.gate) { p.gate = true; p.tail = 0; }   // as Engine::Impl::updateNote
+                    if (!down(n) && p.gate) p.beginRelease();
                     p.render(&wind[n], 1, block, 48000, [&](int k, double y) { a[n + k] = y; });
                 }
                 auto t1 = std::chrono::steady_clock::now();
-                *z.at("gate") = 1;
                 for (int n = 0; n < total; n += block) {
-                    if (n == held) *z.at("gate") = 0;
+                    *z.at("gate") = down(n);
                     double *in[1]{&wind[n]}, *out[2]{&b[n], &side[n]};
                     faust[reed]->compute(block, in, out);
                 }

@@ -104,17 +104,17 @@ the same random seeds, and subtracts the two sounds.
 | --- | ---: | ---: | ---: | ---: |
 | Central German Baroque, 1740 | -111 dB | -73 dB | -58 dB | -76 dB |
 | French Symphonic, 1880 | -65 dB | -72 dB | -54 dB | -73 dB |
-| French Classical, 1750 | -126 dB | -72 dB | -59 dB | -74 dB |
-| North German Baroque, 1690 | -122 dB | -70 dB | -50 dB | -74 dB |
+| French Classical, 1750 | -127 dB | -72 dB | -59 dB | -74 dB |
+| North German Baroque, 1690 | -123 dB | -70 dB | -50 dB | -74 dB |
 | French Romantic, 1850 | -118 dB | -73 dB | -57 dB | -74 dB |
-| German Romantic, 1890 | -115 dB | -72 dB | -59 dB | -72 dB |
-| Italian Renaissance, 1600 | -122 dB | -72 dB | -51 dB | -73 dB |
-| Iberian Baroque, 1750 | -125 dB | -73 dB | -46 dB | -73 dB |
+| German Romantic, 1890 | -116 dB | -72 dB | -59 dB | -72 dB |
+| Italian Renaissance, 1600 | -127 dB | -72 dB | -51 dB | -73 dB |
+| Iberian Baroque, 1750 | -124 dB | -73 dB | -46 dB | -73 dB |
 | English Romantic, 1900 | -112 dB | -72 dB | -53 dB | -75 dB |
-| French Neoclassical, 1960 | -117 dB | -72 dB | -52 dB | -71 dB |
+| French Neoclassical, 1960 | -122 dB | -72 dB | -52 dB | -71 dB |
 
 Each figure is the level of the difference, against that of the original. The pipes are compared one by one, on every
-rank and one note per octave, in double precision; the wind differs by less than 2e-12 of its pressure. One pipe
+rank and one note per octave, in double precision, the flue pipes played twice in quick succession; the wind differs by less than 2e-12 of its pressure. One pipe
 stands out, a reed of the French Symphonic Clairon 4 at −65 dB; all the others are at −110 dB or below. The whole organ plays a chord on every division with a tremulant, through its bellows and its church, whose
 networks run in single precision and move slowly.
 
@@ -131,9 +131,6 @@ double precision. The deviations accepted are in `tests/*-baseline.json`, each w
 
 - **Tuning** (pitch, temperament) is applied to the pipe itself when a note starts, by its length. VibeOrgan
   resamples the sound of its pipes, and also only for those that have fallen silent.
-- **A note repeated at once** on a high pipe, after its wind has stopped and before its sound has died: the jet finds its
-  place again over some samples, at most 15 per step of the loop, and in one step in the original. The new note then
-  starts a little later, with another phase.
 - **The churches** run in single precision, as the original's, but add the reflections in another order: hence the
   figures above.
 - **Notes** start on blocks of 64 samples (128 on the page), at 48 kHz; the hosts convert to the rate of the session.

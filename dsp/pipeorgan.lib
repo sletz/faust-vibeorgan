@@ -406,15 +406,17 @@ _flueStep = _named(9 + _flueVoice, step) with {
 
     // Convection: what left the flue reaches the lip after one crossing of the mouth, counted along the varying
     // speed of the jet. lag is the age of the newest sample older than that, between two of which t interpolates.
-    // It ages by 1, less 15 at most: four by four, then one by one; the phase only grows. A leap of four is rare: it is a
-    // branch, which the processor predicts, and not a value for which the next sample waits.
+    // It ages by 1, less what the jet has crossed; the phase only grows. A leap of four or more is rare: it is a branch,
+    // which the processor predicts, and not a value for which the next sample waits. The branch halves its steps, from 2048
+    // down to 4: after a rest of the wind, the whole rest is crossed at once.
     phase = u * crossing : + ~ _;
     past(n) = phase @ _aged(n);
     _aged(n) = n & (_maxJet - 1);                            // reach keeps it within the buffer
     lag = search ~ _ with {
       search(l1) = min(l1 + 1 - os.impulse, int(reach)) : leap : step;
       passed(l) = (l >= 3) & (past(l) <= phase - 1);
-      leap(l) = l - ba.if(passed(l - 4), (passed(l - 4), passed(l - 8), passed(l - 12)) : ondemand(\(b, c).(4 * (1 + b + c))), 0);
+      leap(l) = ba.if(passed(l - 4), (passed(l - 4), (l : seq(i, 10, fall(int(1 << (11 - i)))))) : ondemand(_), l);
+      fall(n, l) = l - n * passed(l - n);
       step(l) = l - sum(i, 3, passed(l - 1 - i));
     };
     p0 = past(lag); p1 = past(lag - 1);
