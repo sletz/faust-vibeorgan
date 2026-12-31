@@ -19,6 +19,7 @@ find_package(iPlug2 REQUIRED)
 
 file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/config.h" VERSION_HEX REGEX "PLUG_VERSION_HEX")
 string(REGEX REPLACE ".* " "" VERSION_HEX "${VERSION_HEX}")
+math(EXPR VERSION_NUMBER "${VERSION_HEX}")               # as the property list of the Audio Unit writes it
 
 # The property lists, the menu and the font are those of iPlug2's example instrument, renamed.
 set(TEMPLATE "${IPLUG2_DIR}/Examples/IPlugInstrument/resources")
@@ -34,6 +35,7 @@ foreach(suffix macOS-Info.plist macOS-MainMenu.xib VST3-Info.plist CLAP-Info.pli
   string(REPLACE "PmBl" "FVbO" text "${text}")
   string(REPLACE "1.0.0" "${PROJECT_VERSION}" text "${text}")
   string(REPLACE "0x00010000" "${VERSION_HEX}" text "${text}")
+  string(REPLACE "<integer>65536</integer>" "<integer>${VERSION_NUMBER}</integer>" text "${text}")
   string(REPLACE "Copyright 2025 Grame" "GPL-3.0, after VibeOrgan by Pemace Electro" text "${text}")
   file(CONFIGURE OUTPUT "${RESOURCES}/FaustVibeOrgan-${suffix}" CONTENT "${text}" @ONLY)
 endforeach()
