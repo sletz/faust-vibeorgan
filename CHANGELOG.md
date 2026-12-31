@@ -1,5 +1,12 @@
 # Changes
 
+## 0.6.1
+
+The sound is that of 0.6.0.
+
+- **Audio Unit**: it announces its version to the host. It said 1.0.0 whatever the version. If an older copy stays in another plug-in
+  folder, delete it: it announces a higher number.
+
 ## 0.6.0
 
 Follows VibeOrgan 0.7.8 (0.7.5 before): the flue pipes start differently, the held notes, the reeds and the churches are
