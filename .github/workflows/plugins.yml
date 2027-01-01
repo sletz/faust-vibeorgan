@@ -25,7 +25,7 @@ concurrency:
 env:
   # The versions the port is developed with: raise them together with a run of make parity
   FAUSTRS_REF: 3d7744ef80bcdda12b5dea95f7af847f0757471b        # grame-cncm/faust-rs, 0.10.0
-  FAUSTLIBRARIES_REF: d02cd2479fa657bf25e0fe714efb01a26e33d811 # grame-cncm/faustlibraries
+  FAUSTLIBRARIES_REF: faf5484e8b97c4ff8d2edc0f074fd3eefc6fce00 # grame-cncm/faustlibraries
   FAUST_REF: 8c00913e44d42f9d25aa3f1a0d500bde5662d7bc          # grame-cncm/faust, tag 2.88.0: the headers UI.h, meta.h, dsp.h
 
 jobs:

@@ -73,6 +73,7 @@ de = library("delays.lib");
 os = library("oscillators.lib");
 it = library("interpolators.lib");
 aa = library("aanl.lib");
+no = library("noises.lib");
 
 //****************************** Internal: helpers ******************************
 _named(1, f) = f;                                    // _named(n, f): a block of n inputs, given to f as one list
@@ -102,12 +103,7 @@ _bell(f, db, twiceQ, fs) = (1 + al * a) / a0, co / a0, (1 - al * a) / a0, co / a
 _whole(x) = select2(ma.SR > 0, 0, x);
 
 //****************************** Internal: random numbers ******************************
-// The generator of the original: xorshift32, one per pipe. The parity tests need its numbers, not those of noises.lib.
-_xorshift(s) = c with {
-  a = s xor (s << 13);
-  b = a xor ((a >> 17) & 32767);
-  c = b xor (b << 5);
-};
+// The generator of the original: no.xorshift32, one per pipe. The parity tests need its numbers, not those of no.noise.
 _bipolar(s) = float(s) * (2 / 4294967295.0) + ba.if(s < 0, 2 * 4294967296.0 / 4294967295.0 - 1, -1);
 _seeded(seed) = ba.if(s == 0, 1, s) with { s = int(seed); };
 
@@ -368,7 +364,7 @@ _flueStep = _named(9 + _flueVoice, step) with {
 
     // Two random numbers per step
     draws = twice ~ (!, _) with {
-      twice(s) = s1, _xorshift(s1) with { s1 = _xorshift(ba.if(os.impulse, int(seed), s)); };
+      twice(s) = s1, no.xorshift32(s1) with { s1 = no.xorshift32(ba.if(os.impulse, int(seed), s)); };
     };
     state1 = draws : _, !;
     noise1 = state1 : _bipolar; noise2 = draws : !, _ : _bipolar;
@@ -450,12 +446,12 @@ _flueStep = _named(9 + _flueVoice, step) with {
         co - sway * si, si + sway * co, strength * max(0, 1 + 0.8 * swing * push), strength * 0.8 * flutter * _bipolar(random(2)) with {
       attack(k) = _outOf((rise, seed, flutter, phase) : ondemand(strike), k);
       strike(seed, flutter, phase) = s2, ba.db2linear(2.25 * flutter * _bipolar(s1)), cos(angle), sin(angle) with {
-        s1 = _xorshift(_seeded(int(seed) xor (-1640531527))); s2 = _xorshift(s1);
+        s1 = no.xorshift32(_seeded(int(seed) xor (-1640531527))); s2 = no.xorshift32(s1);
         angle = phase + 0.3 * flutter * _bipolar(s2);
       };
       hit = attack(1); co = attack(2); si = attack(3);
       random(k) = _outOf(thrice ~ (!, !, _), k);
-      thrice(s) = s1, s2, _xorshift(s2) with { s1 = _xorshift(ba.if(rise, int(attack(0)), s)); s2 = _xorshift(s1); };
+      thrice(s) = s1, s2, no.xorshift32(s2) with { s1 = no.xorshift32(ba.if(rise, int(attack(0)), s)); s2 = no.xorshift32(s1); };
       wander(x) = \(y).(y * (1 - rise) + slow * (x - y * (1 - rise))) ~ _;
       sway = 1.2 * swing * wander(_bipolar(random(0)));
       push = wander(_bipolar(random(1)));
@@ -541,8 +537,8 @@ _wander(seed, depth, rate) = 1 + depth * (from + (to - from) * t * t * (3 - 2 * 
     tick(phase1, s1, from1, to1) = phase, s, from, to with {
       p = phase1 + step; wrap = p >= 1;
       phase = p - wrap;
-      begun = _xorshift(start);
-      s = ba.if(os.impulse, _xorshift(begun), ba.if(wrap, _xorshift(s1), s1));
+      begun = no.xorshift32(start);
+      s = ba.if(os.impulse, no.xorshift32(begun), ba.if(wrap, no.xorshift32(s1), s1));
       from = ba.if(os.impulse, _bipolar(begun), ba.if(wrap, to1, from1));
       to = _bipolar(s);
     };
@@ -685,7 +681,7 @@ _reedStep = _named(16 + _reedVoice, step) with {
     substeps = c(0); h = c(1); lossA = c(2); radA = c(3); dcA = c(4); windOn = c(5); windOff = c(6);
     releaseStep = c(7); attackStep = c(8); reflection = c(9);
     boreTap = _boreTick(_maxReedBore, c(10), c(11), c(12), c(13), c(14), c(15));   // times lossA
-    noise = _bipolar(\(s).(_xorshift(ba.if(os.impulse, int(seed), s))) ~ _);
+    noise = _bipolar(\(s).(no.xorshift32(ba.if(os.impulse, int(seed), s))) ~ _);
 
     env = \(e).(ba.if(gate, min(1, e + attackStep), max(0, e - releaseStep))) ~ _;
     clean = env > 0;                                    // the state is cleared once the note has ended
@@ -975,7 +971,7 @@ reedPipe_ui(wind) = hgroup("Reed pipe", _pipeUI(reedPipe(_reedUI), wind));
 
 //****************************** Internal: smoothing ******************************
 // One-pole smoothing towards x over seconds, which starts on its target.
-_glide(seconds, x) = go ~ _ with { go(y) = ba.if(os.impulse, x, y + (1 - ba.tau2pole(seconds)) * (x - y)); };
+_glide(seconds, x) = si.smoothFrom(x, ba.tau2pole(seconds), x);
 
 //=============================== Wind ===================================================
 // What a windchest gives its pipes, relative to its nominal pressure.
@@ -1009,11 +1005,11 @@ tremulant(rate, depth) = 1 + d * (from + (to - from) * phase / (2 * ma.PI)) * si
   d = _glide(0.025, depth);
   step = 2 * ma.PI * _glide(0.025, rate) / ma.SR;
   state = tick ~ (_, _, _, _);
-  tick(next1, s1, from1, to1) = next - 2 * ma.PI * wrap, ba.if(wrap, _xorshift(s0), s0), ba.if(wrap, to0, from0), ba.if(wrap, swing, to0) with {
+  tick(next1, s1, from1, to1) = next - 2 * ma.PI * wrap, ba.if(wrap, no.xorshift32(s0), s0), ba.if(wrap, to0, from0), ba.if(wrap, swing, to0) with {
     next = next1 + step;
     wrap = next >= 2 * ma.PI;
     s0 = s1 + (-1640531527) * os.impulse; from0 = from1 + os.impulse; to0 = to1 + os.impulse;
-    swing = 1 + 0.12 * _bipolar(_xorshift(s0));
+    swing = 1 + 0.12 * _bipolar(no.xorshift32(s0));
   };
   before(x0) = \(x).(ba.if(os.impulse, x0, x'));
   phase = state : _, !, !, ! : before(0);

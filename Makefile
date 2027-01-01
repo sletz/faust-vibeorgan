@@ -42,7 +42,7 @@ help:
 	  '  make banks         Rewrite banks/ and dsp/rooms/ from the instruments of VibeOrgan' \
 	  '  make stops         Rewrite dsp/stops.lib from banks/' '' \
 	  'VIBEORGAN=DIR for parity and banks: a checkout of VibeOrgan (default: downloaded to build/vibeorgan).' \
-	  'Needs faust-rs 0.10 (the pipes use ondemand), faustprobe, Node 18; for make web wasm-opt (binaryen); for make cpp the headers of faust;' \
+	  'Needs faust-rs 0.10 (the pipes use ondemand), the Faust libraries 2.89, faustprobe, Node 18; for make web wasm-opt (binaryen); for make cpp the headers of faust;' \
 	  'for the plugin CMake and a C++20 compiler; for check-robust: python3 -m pip install faustcheck'
 
 check:
